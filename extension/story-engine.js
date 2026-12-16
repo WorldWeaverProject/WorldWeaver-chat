@@ -210,8 +210,12 @@ For supported true, issues must be empty and evidence must quote a SHORT EXACT s
     const previous=turns.filter(t=>t.actorId===actor.id),fresh=pairs.filter(p=>!previous.some(t=>t.say===p.say || t.action===p.action));
     return {mode,phase,anchor,options:[...fresh,...common.filter(p=>!previous.some(t=>t.say===p.say))]};
   }
-  async function runBatch(raw, { signal, onProgress = () => {}, generate, review, initialChoice, playerPrivateIntent = '', eventRules = [] } = {}) {
+  async function runBatch(raw, { signal, onProgress = () => {}, generate, review, initialChoice, playerPrivateIntent = '', eventRules = [], history = null, turnPrefix = '' } = {}) {
     const input = validate(raw);
+    // 이어보기(E06): 부모 실행의 채택 기록을 문맥으로만 받는다. 부모 기록 자체는 이 실행의 turns에 넣지 않는다.
+    if (history !== null && (!Array.isArray(history?.turns) || !Array.isArray(history.canonicalFacts) || !Array.isArray(history.events || []))) throw new Error('이어보기 부모 기록이 잘못되었습니다.');
+    if (typeof turnPrefix !== 'string' || !/^[a-zA-Z0-9_]{0,40}$/.test(turnPrefix)) throw new Error('턴 ID 접두사가 잘못되었습니다.');
+    const pastTurns = history ? clone(history.turns) : [], pastEvents = history ? clone(history.events || []) : [];
     const rules = validateEvents(eventRules,input.rounds);
     if (initialChoice !== undefined) text(initialChoice, '첫 선택', 1600);
     text(playerPrivateIntent, '플레이어 비공개 의도', 1600, false);
@@ -222,15 +226,16 @@ For supported true, issues must be empty and evidence must quote a SHORT EXACT s
     let calls = 0;
     for (let i = 0; i < input.runs; i++) {
       const run = { id: `run_${i + 1}`, seed: input.seed + i, status: 'running', turns: [], events: [], rejectedDrafts: [],
-        canonicalFacts: [{id:'world',text:input.plot.premise},{id:'opening',text:input.plot.opening}] };
+        canonicalFacts: history ? clone(history.canonicalFacts) : [{id:'world',text:input.plot.premise},{id:'opening',text:input.plot.opening}] };
+      const seen = () => [...pastTurns, ...run.turns], seenEvents = () => [...pastEvents, ...run.events];
       batch.runs.push(run);
       try {
         for (let round = 1; round <= input.rounds; round++) for (const actor of actors) {
           signal?.throwIfAborted();
-          const messages = prompt(input, actor, run.turns, playerPrivateIntent, run.events);
+          const messages = prompt(input, actor, seen(), playerPrivateIntent, seenEvents());
           const options = { model: input.provider.model, seed: run.seed, signal };
           const bounded=!generate && !review && input.provider.kind!=='mock';
-          const dialogue=bounded?dialogueOptions(input,actor,run.turns,initialChoice,round):null;
+          const dialogue=bounded?dialogueOptions(input,actor,seen(),initialChoice,round):null;
           if(dialogue)messages.push({role:'user',content:`이번 턴의 대화 단계는 ${dialogue.phase}, 첫 선택의 방향은 ${dialogue.mode}다. 대사와 행동은 아래 쌍 중 현재 인물의 성격/목표/상대 말에 가장 맞는 쌍을 정확히 하나 골라 JSON으로 출력하라. 제안은 성공/동의로 확정하지 않는다. 선택지 밖 사실이나 행동은 쓰지 마라. ${JSON.stringify(dialogue.options)}`});
           // Mock 응답은 연결 점검 자료다. 이야기 품질을 시연하는 생성 결과가 아니다.
           const selected = initialChoice !== undefined && round === 1 && actor.id === 'player';
@@ -238,7 +243,7 @@ For supported true, issues must be empty and evidence must quote a SHORT EXACT s
             ? { say: `[연결 점검] ${actor.name}의 ${round}라운드`, action: '모델 생성 없이 순서와 기록만 확인한다.' }
             : checkTurn(await (generate || ollama)(messages, options));
           let qualityRetry = false;
-          const repeated = value => run.turns.some(t => bounded ? t.actorId===actor.id && (t.say===value.say || t.action===value.action) : t.say===value.say && t.action===value.action);
+          const repeated = value => seen().some(t => bounded ? t.actorId===actor.id && (t.say===value.say || t.action===value.action) : t.say===value.say && t.action===value.action);
           if (!selected && input.provider.kind !== 'mock' && repeated(answer)) {
             qualityRetry = true;
             signal?.throwIfAborted();
@@ -252,7 +257,7 @@ For supported true, issues must be empty and evidence must quote a SHORT EXACT s
           }
           let grounding;
           if (!selected && input.provider.kind !== 'mock' && (!generate || review)) {
-            const sources = groundingSources(input, actor, run.turns, playerPrivateIntent, run.events);
+            const sources = groundingSources(input, actor, seen(), playerPrivateIntent, seenEvents());
             const inspect = async candidate => review
               ? checkGrounding(await review(candidate, sources, options), sources)
               : dialogue && dialogue.options.some(p=>p.say===candidate.say && p.action===candidate.action) ? {supported:true,issues:[],evidence:[{sourceId:run.turns.find(t=>t.kind==='user-choice')?.id || 'world',quote:initialChoice || input.plot.premise}],method:'grounded-dialogue-options'} : strictGrounding(candidate, sources);
@@ -275,7 +280,7 @@ ${dialogue?`이번 턴은 선택에 근거한 대화 모드다. 아래 대사/�
             if(replacement){answer=clone(replacement);dialogueRepair=true;grounding={supported:true,issues:[],evidence:[{sourceId:run.turns.find(t=>t.kind==='user-choice')?.id || 'world',quote:initialChoice || input.plot.premise}],method:'grounded-dialogue-options'};}
           }
           signal?.throwIfAborted();
-          run.turns.push({ id: `r${i + 1}_t${run.turns.length + 1}`, round, actorId: actor.id,
+          run.turns.push({ id: `${turnPrefix}r${i + 1}_t${run.turns.length + 1}`, round, actorId: actor.id,
             name: actor.name, ...answer, kind: selected ? 'user-choice' : 'generated-roleplay', physicalOutcomeVerified: false,
             ...(grounding ? {grounding} : {}),
             ...(!selected && dialogue?{dialogue:{mode:dialogue.mode,phase:dialogue.phase,responseOrigin:dialogueRepair?'bounded-diversity-repair':'model',externalEventsCreated:false}}:{}),

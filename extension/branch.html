@@ -5,7 +5,7 @@
 <p id="transfer-status" role="status" aria-live="polite">플롯 입력 화면의 ‘현재 입력으로 선택 비교 시작’을 사용하면 파일 없이 가져옵니다.</p>
 <label for="file">입력 또는 저장한 비교 결과</label><input id="file" type="file" accept=".json,application/json">
 <p id="context">입력을 불러오지 않았습니다.</p>
-<h2>VN 선택지 가져오기 <small>연동 버전 0.3.18</small></h2>
+<h2>VN 선택지 가져오기 <small>연동 버전 0.3.19</small></h2>
 <p>실행 입력을 먼저 불러온 뒤 제타의 ‘인트로’ 탭에서 선택지를 모두 펼쳐주세요. 읽기는 입력을 바꾸지 않습니다.</p>
 <button id="capture-vn-choices">현재 VN 선택지 읽기</button><button id="restore-vn-choices">저장한 선택 비교 입력 복원</button>
 <small>복원은 선택지 적용 당시 저장한 실행 입력 전체로 현재 화면을 교체합니다. 이후 수동 수정은 ‘비교 입력 저장’으로 파일에 보관하세요.</small>
@@ -29,7 +29,7 @@
 <aside>Ollama는 설정과 대화를 이 컴퓨터의 127.0.0.1:11434에 전달합니다. Mock은 연결 점검이며 이야기를 생성하지 않습니다. 지도에는 원문 행동을 표시하며, 행동의 성공을 판정하지 않습니다.</aside>
 <button id="save-input" disabled>비교 입력 저장</button><button id="start" disabled>선택별 실행</button><button id="stop" disabled>중단</button>
 <p id="status" role="status" aria-live="polite">실행 전입니다.</p><button id="save-result" disabled>비교 결과 저장</button>
-<h2>분기 지도</h2><p>선택 → 반복 실행 → 라운드별 행동 순서입니다. 노드를 누르면 해당 실행의 원문이 열립니다.</p><nav id="map" aria-label="이야기 분기 지도"></nav>
+<h2>분기 지도</h2><p>선택 → 반복 실행 → 라운드별 행동 순서입니다. 노드를 누르면 해당 실행의 원문이 열립니다. 완료된 실행은 <b>이 실행 끝에서 이어보기</b>로 다음 선택을 넣어 더 진행할 수 있습니다.</p><nav id="map" aria-label="이야기 분기 지도"></nav>
 <section id="detail" tabindex="-1" aria-label="선택한 실행 원문"></section>
 <details><summary>CLI 재실행</summary><code>node scripts/run-branch.cjs input.json output.json</code></details>
 </main><script src="branch-health.js"></script><script src="story-engine.js"></script><script src="branch-engine.js"></script><script src="branch.js"></script><script src="vn-choices-capture.js"></script><script src="vn-choices-ui.js"></script><script src="branch-transfer.js"></script></body></html>

@@ -48,8 +48,12 @@ function estimate() {
 }
 function showRun(branch, run, targetId) {
   const detail=el('detail'); detail.replaceChildren();
-  const choice=result.input.choices.find(c=>c.id===branch.choiceId);
-  detail.append(node('h2',choice.action),node('p',`${run.id} · seed ${run.seed} · ${run.status} · ${result.input.story.provider.kind}`));
+  const title=branch.continuation ? `이어보기 ${branch.continuation.id}: ${branch.continuation.choice.action}` : result.input.choices.find(c=>c.id===branch.choiceId).action;
+  detail.append(node('h2',title),node('p',`${run.id} · seed ${run.seed} · ${run.status} · ${result.input.story.provider.kind}`));
+  if(branch.continuation) {
+    const p=branch.continuation.parent;
+    detail.append(node('p',`부모: ${p.continuationId ? `이어보기 ${p.continuationId}` : `선택 ${p.choiceId.toUpperCase()}`} · ${p.runId}의 마지막 턴(${p.lastTurnId}) 뒤에서 시작 · 앞선 기록 ${p.turnCount}턴을 문맥으로 사용`));
+  }
   if(run.error) detail.append(node('p',run.error));
   if(run.rejectedDrafts?.length) {
     const rejected=node('details'); rejected.append(node('summary',`설정 검증에서 제외된 응답 ${run.rejectedDrafts.length}개 · 이야기 기록에 미반영`));
@@ -70,6 +74,60 @@ function showRun(branch, run, targetId) {
   detail.focus();
   const selected=detail.querySelector('[data-selected]'); if(selected) selected.scrollIntoView({block:'nearest'});
 }
+// E06-T03: 완료된 실행 끝에서 다음 선택을 넣어 이어보기. 자식 가지는 부모 실행 아래에 들여 쓴다.
+function childrenOf(choiceId, continuationId, runId) {
+  return (result.continuations || []).filter(c=>c.parent.runId===runId && c.parent.continuationId===continuationId && (continuationId || c.parent.choiceId===choiceId));
+}
+function continueForm(container, parent) {
+  if(container.querySelector('.continue-form')) return;
+  const form=node('fieldset'),legend=node('legend','이 실행의 끝에서 이어보기'),action=node('textarea'),rounds=node('input'),go=node('button','이어서 실행'),cancel=node('button','닫기');
+  form.className='continue-form';action.rows=2;action.maxLength=1600;action.placeholder='다음에 플레이어가 할 행동 (예: 숨겨 둔 편지를 꺼내 보여준다)';
+  action.id=`continue_${parent.continuationId || parent.choiceId}_${parent.runId}_action`;rounds.id=`${action.id}_rounds`;
+  rounds.type='number';rounds.min='1';rounds.max='8';rounds.value='2';go.type='button';cancel.type='button';
+  const actionLabel=node('label','다음 선택');actionLabel.htmlFor=action.id;const roundsLabel=node('label','추가 라운드');roundsLabel.htmlFor=rounds.id;
+  cancel.addEventListener('click',()=>form.remove());
+  go.addEventListener('click',()=>runContinuation(parent,action.value,Number(rounds.value)));
+  form.append(legend,actionLabel,action,roundsLabel,rounds,go,cancel);container.append(form);action.focus();
+}
+async function runContinuation(parent, action, rounds) {
+  if(controller || !result) return;
+  controller=new AbortController();
+  const controls=[...document.querySelectorAll('input,textarea,button')].filter(control=>control!==el('stop'));
+  const disabled=controls.map(control=>control.disabled); controls.forEach(control=>{control.disabled=true;}); el('stop').disabled=false;
+  el('status').textContent='이어보기 실행 중…';
+  try{
+    result=await WWBranch.continueRun(result,{parent,action,rounds,runs:1},{signal:controller.signal,onProgress:p=>{el('status').textContent=`이어보기 · ${p.calls}/${p.total}행동 기록`;}});
+    const added=result.continuations.at(-1);
+    render(); el('status').textContent=`이어보기 ${added.id} · ${added.batch.status} · 부모 기록 ${added.parent.turnCount}턴 뒤에서 진행했습니다.`;
+  }catch(error){el('status').textContent=`이어보기 실패: ${error.message}`;}
+  finally{controls.forEach((control,i)=>{if(control.isConnected!==false)control.disabled=disabled[i];});el('stop').disabled=true;el('save-result').disabled=!result;controller=null;}
+}
+function renderRun(container, owner, run, choiceId, continuationId) {
+  container.append(node('h4',`${run.id} · ${run.status}`),node('small',`seed ${run.seed}`));
+  const list=node('ul');
+  if(!run.turns.length) container.append(node('p',run.error || '생성된 기록 없음'));
+  for(const turn of run.turns) {
+    const li=node('li'),button=node('button',`${turn.qualityWarnings?.length ? '⚠ ' : ''}${turn.round} · ${turn.name}: ${turn.action}`);
+    button.addEventListener('click',()=>showRun(owner,run,turn.id)); li.append(button); list.append(li);
+    for(const event of run.events || []) if(event.afterTurnId === turn.id) {
+      const eventItem=node('li'),eventButton=node('button',`✓ 작성자 승인 사건: ${event.fact}`);
+      eventButton.addEventListener('click',()=>showRun(owner,run,turn.id));eventItem.append(eventButton);list.append(eventItem);
+    }
+  }
+  container.append(list);
+  if(run.error) container.append(node('p',run.error));
+  if(run.status==='complete') {
+    const more=node('button','↳ 이 실행 끝에서 이어보기');more.type='button';more.className='continue';
+    const slot=node('div');more.addEventListener('click',()=>continueForm(slot,{choiceId,continuationId,runId:run.id}));
+    container.append(more,slot);
+  }
+  for(const child of childrenOf(choiceId,continuationId,run.id)) {
+    const section=node('section');section.className='branch continuation';
+    section.append(node('h3',`↳ 이어보기 ${child.id}: ${child.choice.action}`));
+    for(const childRun of child.batch.runs) renderRun(section,{continuation:child},childRun,choiceId,child.id);
+    container.append(section);
+  }
+}
 function render() {
   el('map').replaceChildren(); el('detail').replaceChildren();
   if(!result) return;
@@ -78,21 +136,7 @@ function render() {
     section.append(node('h3',choice.action));
     const branch=result.branches.find(b=>b.choiceId===choice.id);
     if(!branch) {section.append(node('p','미실행')); el('map').append(section); continue;}
-    for(const run of branch.batch.runs) {
-      section.append(node('h4',`${run.id} · ${run.status}`),node('small',`seed ${run.seed}`));
-      const list=node('ul');
-      if(!run.turns.length) section.append(node('p',run.error || '생성된 기록 없음'));
-      for(const turn of run.turns) {
-        const li=node('li'),button=node('button',`${turn.qualityWarnings?.length ? '⚠ ' : ''}${turn.round} · ${turn.name}: ${turn.action}`);
-        button.addEventListener('click',()=>showRun(branch,run,turn.id)); li.append(button); list.append(li);
-        for(const event of run.events || []) if(event.afterTurnId === turn.id) {
-          const eventItem=node('li'),eventButton=node('button',`✓ 작성자 승인 사건: ${event.fact}`);
-          eventButton.addEventListener('click',()=>showRun(branch,run,turn.id));eventItem.append(eventButton);list.append(eventItem);
-        }
-      }
-      section.append(list);
-      if(run.error) section.append(node('p',run.error));
-    }
+    for(const run of branch.batch.runs) renderRun(section,branch,run,choice.id,null);
     el('map').append(section);
   }
 }

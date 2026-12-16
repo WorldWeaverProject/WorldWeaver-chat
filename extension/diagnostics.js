@@ -20,7 +20,7 @@ $('probe').addEventListener('click',async()=>{try{
  const results=await chrome.scripting.executeScript({target:{tabId:tab.id,allFrames:true},func:probeVNFrame,args:[$('values').checked]});
  const frames=results.filter(r=>r.result?.supported).map(r=>({frameId:r.frameId,...r.result}));
  if(frames.length!==1)throw new Error(`VN 편집 프레임이 ${frames.length}개 읽혔습니다. 제타 VN 제작 탭인지, 프레임 로딩이 끝났는지 확인하세요.`);
- report={format:'worldweaver.vn-probe',version:'1.0',diagnosticVersion:'0.3.18',tabUrlAvailable:Boolean(tab.url),includesValues:$('values').checked,screenLabel:$('probe-kind')?.value || 'general',frames};
+ report={format:'worldweaver.vn-probe',version:'1.0',diagnosticVersion:'0.3.19',tabUrlAvailable:Boolean(tab.url),includesValues:$('values').checked,screenLabel:$('probe-kind')?.value || 'general',frames};
  report.assessment=assessVNProbe(report);
  $('report').textContent=JSON.stringify(report,null,2);$('save').disabled=false;
  $('status').textContent=report.assessment.readyForReview?'VN 프레임 읽기 성공. 원문과 순서를 대조할 자료가 준비됐습니다.':'VN 프레임 읽기 성공 · 자료 보완 필요: '+report.assessment.issues.join(' ');

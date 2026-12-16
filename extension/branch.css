@@ -10,3 +10,6 @@ main {max-width:1000px}
 #detail {border-top:2px solid #b8bcb7;margin-top:24px;overflow-wrap:anywhere}
 #detail p {white-space:pre-wrap}
 button:focus-visible,a:focus-visible,summary:focus-visible {outline:3px solid #ac7200;outline-offset:3px}
+.branch.continuation {margin:10px 0 0 12px;min-width:0;background:#f3f7f4;border-style:dashed}
+.branch button.continue {margin-top:6px;background:none;border:1px dashed #8ba697;border-radius:8px;padding:6px}
+.continue-form {display:grid;gap:6px;margin-top:8px}
