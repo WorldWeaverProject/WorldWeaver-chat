@@ -1,0 +1,53 @@
+{
+  "format": "worldweaver.project",
+  "version": "1.0",
+  "revision": 1,
+  "snapshot": {
+    "id": "library_snapshot",
+    "plot": {
+      "title": "도서관 연결 점검",
+      "premise": "폐관 전 방문자와 사서가 잃어버린 책을 찾는다.",
+      "narrator": "",
+      "characters": [
+        {
+          "id": "librarian",
+          "name": "사서",
+          "description": "도서관을 아끼며 책을 반드시 찾고 싶어 한다."
+        }
+      ]
+    },
+    "settings": {
+      "runs": 1,
+      "rounds": 2,
+      "seed": 7,
+      "provider": { "kind": "mock", "model": "" }
+    }
+  },
+  "scenarios": [
+    {
+      "id": "closing",
+      "title": "폐관 직전",
+      "opening": "닫힌 서가 앞에서 마지막 한 권이 사라졌다는 것을 알게 됐다.",
+      "player": { "role": "도서관 방문자", "goal": "사서와 함께 책을 찾는다", "style": "skeptical" },
+      "choices": [
+        { "id": "honest", "action": "사서에게 책을 옮겼다고 말한다." },
+        { "id": "wait", "action": "사서의 질문에 대답을 미룬다." }
+      ],
+      "eventRules": [
+        { "id": "heard", "choiceId": "honest", "afterRound": 1, "requires": [], "fact": "사서는 방문자가 책을 옮겼다는 고백을 들었다." }
+      ]
+    },
+    {
+      "id": "next_morning",
+      "title": "다음 날 아침",
+      "opening": "다음 날 아침, 문을 열자마자 사서가 방문자에게 어제 사라진 책 이야기를 꺼냈다.",
+      "player": { "role": "도서관 방문자", "goal": "사서의 의심을 풀고 책을 되찾는다", "style": "cooperative" },
+      "choices": [
+        { "id": "apologize", "action": "어제 대답을 미룬 일을 사과한다." },
+        { "id": "ask", "action": "사서에게 마지막으로 책을 본 때를 묻는다." },
+        { "id": "leave", "action": "아무 말 없이 열람실로 들어간다." }
+      ]
+    }
+  ],
+  "selectedScenarioIds": ["closing"]
+}

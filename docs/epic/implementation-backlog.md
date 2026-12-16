@@ -77,8 +77,8 @@ source: [DES-CHAT-001, SPC-CHAT-001, F01-F08]
 
 | 상태/Task | 작업·산출물 | 선행 | 완료 조건·검증 |
 | --- | --- | --- | --- |
-| [ ] E03-T01 | 버전·ID·참조·상태 계약과 스키마 | E01-T03 | Snapshot/Scenario/Choice/Run/Turn/Summary/VisualVariant 정의, 정상·오류 예제와 이미지 저장 방식 결정 |
-| [ ] E03-T02 | 검증기·기존 v1 처리 | T01 | 명시 변환 또는 별도 실행 경로. 버전·타입·중복 ID·끊어진 참조 검사 |
+| [x] E03-T01 | 버전·ID·참조·상태 계약과 스키마 | E01-T03 | Snapshot/Scenario/Choice/Run/Turn/Summary/VisualVariant 정의, 정상·오류 예제와 이미지 저장 방식 결정 |
+| [x] E03-T02 | 검증기·기존 v1 처리 | T01 | 명시 변환 또는 별도 실행 경로. 버전·타입·중복 ID·끊어진 참조 검사 |
 | [ ] E03-T03 | 시나리오·선택 편집 UI | T02 | 추가·수정·삭제, 시작 조건·역할·목표 입력. 기존 실행은 원래 입력 개정본 보존 |
 | [ ] E03-T04 | 실행 조건·예상량 확인 UI | T03 | 기획 한도 검사, 선택 시나리오만 기본 실행, 역할극/요약 호출을 구분한 예상량 표시 |
 
@@ -541,3 +541,12 @@ source: [DES-CHAT-001, SPC-CHAT-001, F01-F08]
 - 추가: `examples/genre-mystery.json`(추리: 등대 일지의 찢긴 장, 비밀 공개 vs 숨김), `examples/genre-romance.json`(일상·로맨스: 지키지 못한 약속의 사정, 고백 vs 안부만). 실제 IP를 바탕으로 하지 않은 직접 작성 설정. 각각 인물 2명, 목표가 있는 플레이어 역할, 시작 상황, 비공개 의도가 있는 대조 선택 2개, 작성자 승인 사건 1개, Mock 공급자.
 - 검증: `WWBranch.validate` 통과, `scripts/run-branch.cjs`로 두 예제 모두 complete. README CLI 절에 예제 안내 추가.
 - 미체크: 완료 조건 중 검수 시나리오의 확인 항목(선택·비밀·갈등)을 실제 생성 결과로 점검하는 일은 아래 이야기 품질 작업에서 진행. E10-T01은 그 결과를 본 뒤 판정.
+
+### 2026-12-17 · E03-T01·T02 · 분기 프로젝트 계약·검증기·기존 v1 처리
+
+- 요청: 사용자 지시로 우선순위 변경(E03·E04·E05 진행). 이야기 품질 작업은 개선 전 측정까지만 하고 중단(코드 변경 없음).
+- T01 계약: `docs/spec/data-contract.md`에 `worldweaver.project` v1.0 확정. ProjectSnapshot(세계관·인물·실행 조건)·입력 개정(revision)·Scenario(1~3개, 시나리오별 시작 상황·플레이어)·Choice·승인 사건·Run·Turn·이어보기·SceneSummary(E05-T02에서 구현)·VisualVariant(예약, 미구현)의 필드, ID 규칙, 상태(waiting/running/complete/failed/cancelled), 참조 검사, 실행량 계산식 정의. 이미지 저장 방식 결정: JSON에 바이트를 넣지 않고 상대 경로+SHA-256, 누락 시 표시하고 이야기 기록은 유지, 가중치 미포함. 정상 예제 `examples/project-two-scenarios.json`, 오류 예제 5개 `examples/invalid/`.
+- T02 검증기: `extension/project-engine.js`(validate·scenarioInput·fromBranchInput·estimate·run·validateResult). 시나리오별로 기존 branch-input v1.0을 만들어 같은 검증기·실행기를 사용. 잘못된 형식/버전·revision·시나리오/선택/사건 ID 중복·끊어진 시나리오/선택 참조·한도 초과 거부. 기존 v1.0 파일은 그대로 열리고, 프로젝트 검증기는 이를 거부하며 명시 변환(`fromBranchInput`, CLI `--convert`)만 허용. 결과는 실행 당시 프로젝트 개정본을 담고, 결과의 실행 입력이 개정본과 다르면 거부. CLI `scripts/run-project.cjs`(기본은 고른 시나리오만, `--all`, `--scenario`, `--estimate`, `--convert`).
+- 검증: 새 `tests/project-contract.cjs`(정상/오류 예제, 기존 예제 3개 그대로 열기·변환 후 동일 실행 입력, 시나리오 격리, 실행량, 큐 상태 대기→진행→완료, 중단 시 남은 시나리오 미시작, 개정본 보존, 결과 변조 거부). 전체 tests 30개·legacy 5개 통과. CLI로 프로젝트 기본/전체 실행, v1 변환 후 실행, 잘못된 버전 거부 확인(Mock).
+- 체크: E03-T01·T02 완료 조건 충족으로 체크.
+- 다음: E03-T03 시나리오·선택 편집 화면.
