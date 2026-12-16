@@ -1,0 +1,59 @@
+{
+  "format": "worldweaver.branch-input",
+  "version": "1.0",
+  "story": {
+    "format": "worldweaver.story-input",
+    "version": "1.0",
+    "plot": {
+      "title": "등대 일지의 찢긴 장",
+      "premise": "폭풍으로 배가 끊긴 외딴 섬의 등대. 등대지기가 매일 쓰는 일지에서 어젯밤 한 장이 찢겨 나갔고, 섬에는 등대지기와 기상 관측원, 그리고 방문자만 남아 있다.",
+      "narrator": "",
+      "opening": "아침 점검을 마친 등대지기가 일지를 펼치다 멈췄다. 어젯밤 기록이 있어야 할 자리에 찢긴 자국만 남아 있었다.",
+      "characters": [
+        {
+          "id": "keeper",
+          "name": "등대지기",
+          "description": "섬에서 오래 일한 등대지기. 일지를 자기 일의 증거로 여기며, 누가 찢었는지 반드시 알고 싶어 한다. 말수가 적고 상대의 말을 끝까지 듣는다."
+        },
+        {
+          "id": "observer",
+          "name": "관측원",
+          "description": "섬에 파견된 기상 관측원. 어젯밤 폭풍 때문에 관측소에 머물렀다고 말한다. 질문을 받으면 되묻는 버릇이 있다."
+        }
+      ]
+    },
+    "player": {
+      "role": "폭풍에 발이 묶인 방문 기자",
+      "goal": "찢긴 일지 한 장이 왜 사라졌는지 밝힌다",
+      "style": "skeptical"
+    },
+    "runs": 1,
+    "rounds": 2,
+    "seed": 11,
+    "provider": {
+      "kind": "mock",
+      "model": ""
+    }
+  },
+  "choices": [
+    {
+      "id": "reveal",
+      "action": "주머니에서 찢긴 일지 한 장을 꺼내 등대지기에게 보여준다.",
+      "privateIntent": "새벽에 계단에서 이 종이를 주웠다. 누가 찢었는지는 모른다. 먼저 보여 주고 두 사람의 반응을 보고 싶다."
+    },
+    {
+      "id": "conceal",
+      "action": "찢긴 장은 숨긴 채 등대지기에게 일지를 보여 달라고 부탁한다.",
+      "privateIntent": "주운 종이는 아직 말하지 않는다. 두 사람이 어젯밤 무엇을 했는지 먼저 듣고 싶다."
+    }
+  ],
+  "eventRules": [
+    {
+      "id": "page-seen",
+      "choiceId": "reveal",
+      "afterRound": 1,
+      "requires": [],
+      "fact": "등대지기와 관측원은 방문자가 찢긴 일지 한 장을 가지고 있다는 것을 알게 됐다."
+    }
+  ]
+}

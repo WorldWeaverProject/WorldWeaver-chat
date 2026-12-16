@@ -535,3 +535,9 @@ source: [DES-CHAT-001, SPC-CHAT-001, F01-F08]
 - 새 clone(cd44e13)을 임시 폴더에 받아 `tests/*.cjs` 29개 모두 통과. README의 CLI 예시 3개(run-branch → run-continue → run-story) 모두 complete로 저장.
 - 판정: 점검 항목은 모두 통과했지만 저장소가 아직 비공개라 E10-T04는 미체크(**public 전환 대기**).
 - 다음: 사용자가 공개로 바꾼 뒤 로그인하지 않은 상태로 저장소·README 링크 접근 확인.
+
+### 2026-12-17 · E10-T01 · 장르별 예제 입력 2개
+
+- 추가: `examples/genre-mystery.json`(추리: 등대 일지의 찢긴 장, 비밀 공개 vs 숨김), `examples/genre-romance.json`(일상·로맨스: 지키지 못한 약속의 사정, 고백 vs 안부만). 실제 IP를 바탕으로 하지 않은 직접 작성 설정. 각각 인물 2명, 목표가 있는 플레이어 역할, 시작 상황, 비공개 의도가 있는 대조 선택 2개, 작성자 승인 사건 1개, Mock 공급자.
+- 검증: `WWBranch.validate` 통과, `scripts/run-branch.cjs`로 두 예제 모두 complete. README CLI 절에 예제 안내 추가.
+- 미체크: 완료 조건 중 검수 시나리오의 확인 항목(선택·비밀·갈등)을 실제 생성 결과로 점검하는 일은 아래 이야기 품질 작업에서 진행. E10-T01은 그 결과를 본 뒤 판정.

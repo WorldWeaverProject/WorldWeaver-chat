@@ -86,6 +86,11 @@ node scripts/run-continue.cjs result-branch.json result-continued.json --choice 
 node scripts/run-story.cjs examples/story-input-mock.json result-story.json
 ```
 
+장르 예제도 같은 방식으로 실행할 수 있습니다. 모두 직접 작성한 설정입니다.
+
+- `examples/genre-mystery.json` — 추리: 외딴 섬 등대에서 찢긴 일지 한 장을 보여 줄지, 숨길지
+- `examples/genre-romance.json` — 일상·로맨스: 지키지 못한 약속의 사정을 털어놓을지, 안부만 물을지
+
 예제는 Mock 공급자이며, 실제 생성은 입력 파일의 `provider`를 `ollama`와 설치한 모델 이름으로 바꾸면 됩니다. 결과 파일을 덮어쓰지 않으므로 새 경로를 지정하세요. 확장과 CLI는 같은 실행 코드(`extension/branch-engine.js`, `extension/story-engine.js`)를 씁니다.
 
 ## 테스트
