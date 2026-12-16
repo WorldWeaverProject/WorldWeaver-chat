@@ -66,6 +66,39 @@ const generate=tag=>async messages=>{const context=JSON.parse(messages[1].conten
   await assert.rejects(engine.continueRun(base,{parent:{choiceId:'a',runId:'run_9'},action:'x'}),/찾지 못했습니다/);
   await assert.rejects(engine.continueRun(base,{parent:{choiceId:'a',runId:parentRun.id},action:'  '}),/다음 선택/);
 
+  // 실제 경로(ollama, generate 주입 없음 = bounded 대화): 부모의 user-choice(say '')와 겹쳐도 자식 첫 선택이 교체되지 않는다.
+  const story=require('../extension/story-engine.js');
+  const original=global.fetch,asked=[];
+  global.fetch=async(url,options)=>{const messages=JSON.parse(options.body).messages;
+    const last=[...messages].reverse().find(m=>/(\[\{.*\}\])/s.test(m.content)).content;const list=JSON.parse(/(\[\{.*\}\])/s.exec(last)[1]);
+    asked.push(list);return {ok:true,json:async()=>({message:{content:JSON.stringify(list[0])}})};};
+  try{
+    const letter='숨겨 둔 편지를 꺼내 사서에게 보여준다.';
+    const real=await engine.continueRun(base,{parent:{choiceId:'a',runId:parentRun.id},action:letter,rounds:2});
+    const realRun=real.continuations[0].batch.runs[0];
+    assert.equal(realRun.status,'complete',realRun.error);
+    assert.equal(realRun.turns[0].kind,'user-choice');
+    assert.equal(realRun.turns[0].action,letter,'첫 선택이 다양성 보정으로 바뀌지 않음');
+    assert.ok(!realRun.turns[0].dialogue,'첫 선택에는 대화 보정 표시가 없음');
+    const reply=realRun.turns[1];
+    assert.match(reply.say,/편지/,'상대가 이번 선택의 대상(편지)에 반응');
+    const next=realRun.turns.find(t=>t.round===2 && t.actorId==='player');
+    assert.ok(next.say.includes(reply.say.split('?')[0]),'플레이어가 상대의 직전 말을 받아 답함');
+    assert.equal(realRun.events.length,0);
+  }finally{global.fetch=original;}
+
+  // 선택이 다르면 선택지도 다르고, 직전 말이 선택지에 반영된다.
+  const input=story.validate(fixture().story),librarian=input.plot.characters[0];
+  const say=(choice)=>[{id:'r1_t1',round:1,actorId:'player',name:'플레이어',say:'',action:choice,kind:'user-choice'}];
+  const optsLetter=story.dialogueOptions(input,librarian,say('숨겨 둔 편지를 꺼내 보여준다.'),'숨겨 둔 편지를 꺼내 보여준다.',1).options.map(o=>o.say);
+  const optsWait=story.dialogueOptions(input,librarian,say('여기서 기다린다.'),'여기서 기다린다.',1).options.map(o=>o.say);
+  assert.notDeepEqual(optsLetter,optsWait);
+  assert.match(optsLetter[0],/편지/);
+  const withLine=[...say('숨겨 둔 편지를 꺼내 보여준다.'),{id:'r1_t2',round:1,actorId:'librarian',name:'사서',say:'이 편지는 누가 썼나요?',action:'질문한다.',kind:'generated-roleplay'}];
+  const playerOpts=story.dialogueOptions(input,{id:'player',name:'플레이어'},withLine,'숨겨 둔 편지를 꺼내 보여준다.',2).options;
+  assert.ok(playerOpts[0].say.includes('이 편지는 누가 썼나요?'),'직전 질문을 인용해 답함');
+  assert.ok(!/[0-9]/.test(JSON.stringify(playerOpts)),'선택지에 새 숫자·사실 없음');
+
   // Mock 공급자로도 구조 왕복 가능
   const mockInput=fixture();mockInput.story.provider={kind:'mock',model:''};
   const mockBase=await engine.run(mockInput);

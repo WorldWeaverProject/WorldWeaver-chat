@@ -163,7 +163,7 @@ For supported true, issues must be empty and evidence must quote a SHORT EXACT s
   // 외부 세계의 새 사실은 만들지 않고, 선택에 맞는 질문/제안 단계만 진행한다.
   function dialogueOptions(input, actor, turns, initialChoice, round) {
     const first=turns.find(t=>t.kind==='user-choice'),anchor=initialChoice || first?.action || input.player.goal;
-    const mode=/기다|대기|머무|지켜보/.test(anchor)?'wait':/고백|솔직|털어|말한다|옮겼/.test(anchor)?'disclose':/거절|떠나|돌아가|싫|그만/.test(anchor)?'decline':/찾|탐색|확인|함께|살펴/.test(anchor)?'explore':'discuss';
+    const mode=/기다|대기|머무|지켜보/.test(anchor)?'wait':/고백|솔직|털어|말한다|옮겼|보여|꺼내/.test(anchor)?'disclose':/거절|떠나|돌아가|싫|그만/.test(anchor)?'decline':/찾|탐색|확인|함께|살펴/.test(anchor)?'explore':'discuss';
     const phase=round===1?'clarify':round===2?'conditions':'proposal';
     const quote=anchor.slice(0,160),player=actor.id==='player';
     const common=[
@@ -197,6 +197,36 @@ For supported true, issues must be empty and evidence must quote a SHORT EXACT s
       const own={clarify:[`저는 “${quote}”라는 쪽으로 해 보고 싶어요. 어떻게 생각하세요?`,'자신의 첫 선택에 대한 의견을 묻는다.'],conditions:['제 선택을 유지하되, 다음 단계의 조건을 먼저 의논하고 싶어요.','선택을 유지할 조건을 제안한다.'],proposal:[mode==='wait'?'저는 기다릴지 다른 선택을 할지 기준을 정하고 싶어요.':mode==='explore'?'저는 함께 할 일의 순서를 정하고 싶어요.':'저는 다음에 무엇을 할지 함께 정하고 싶어요.','다음 선택을 의논하자고 제안한다.']};
       pairs=[{say:own[phase][0],action:own[phase][1]},...pairs];
     }
+    // 반응형 선택지: 이번 첫 선택의 대상과 상대의 직전 말을 그대로 인용해 답한다. 선택·기록에 없는 사실은 만들지 않는다.
+    const josa=(word,withFinal,withoutFinal)=>{const c=word.charCodeAt(word.length-1)-0xAC00;return word+(c>=0&&c<11172&&c%28?withFinal:withoutFinal);};
+    const short=s=>s.length>60?`${s.slice(0,60)}…`:s;
+    const object=(/([가-힣A-Za-z0-9]+)(?:을|를)(?=\s|$)/.exec(anchor)||[])[1];
+    const lastOther=[...turns].reverse().find(t=>t.actorId!==actor.id);
+    const ownQuestion=[...turns].reverse().find(t=>t.actorId===actor.id && /[?？]\s*$/.test(t.say||''));
+    // 인용 속 인용을 피한다: 인용부호 없는 마지막 문장, 없으면 마지막 인용 뒤의 마지막 구절만 옮긴다.
+    const core=s=>{
+      const sentences=s.split(/(?<=[.?!？])\s+/).filter(Boolean),plain=sentences.filter(x=>!/[“”"]/.test(x));
+      if(plain.length)return short(plain.at(-1).trim());
+      const tail=s.slice(s.lastIndexOf('”')+1).replace(/^\s*(이라고|이라는|라고|라는)\s*/,'').split(/,\s+/).filter(Boolean).at(-1);
+      return short((tail||s).trim());
+    };
+    const reactive=[];
+    if(lastOther){
+      const line=core((lastOther.say||'').trim()),act=(lastOther.action||'').trim();
+      if(lastOther.kind==='user-choice' && !line && act){
+        reactive.push(object
+          ?{say:`${object}에 대해 먼저 이야기해 주실래요? “${short(act)}” 하신 이유가 궁금해요.`,action:`${josa(object,'을','를')} 두고 이유를 묻는다.`}
+          :{say:`“${short(act)}” 하신 이유를 먼저 듣고 싶어요.`,action:'상대가 고른 행동의 이유를 묻는다.'});
+        if(ownQuestion && turns.indexOf(ownQuestion)<turns.indexOf(lastOther))
+          reactive.push({say:`제가 “${core(ownQuestion.say)}”라고 여쭤본 것에 대한 답이 ${object?`이 ${object}`:'이 행동'}인가요?`,action:'자신의 질문과 상대의 행동을 연결해 확인한다.'});
+      } else if(line){
+        reactive.push(/[?？]\s*$/.test(line)
+          ?{say:`“${line}”라는 물음에 답하자면, 저는 ${object?josa(object,'을','를'):'제 선택을'} 두고 먼저 이야기하고 싶어요.`,action:`상대의 질문에 ${object?`${object} 이야기로 `:''}답한다.`}
+          :{say:`“${line}”라고 하셨죠. ${object?josa(object,'과','와'):'제 선택과'} 관련해 조금 더 말씀해 주실래요?`,action:'상대의 말을 받아 설명을 요청한다.'});
+      }
+    }
+    if(object && round>1)reactive.push({say:`${josa(object,'을','를')} 두고 다음에 무엇을 할지 함께 정하고 싶어요.`,action:`${object}에 관한 다음 단계를 제안한다.`});
+    if(reactive.length)pairs=[...reactive,...pairs.slice(0,player?2:1)];
     if(round>3)pairs.push(...[
       ['바꾸고 싶은 조건이 있다면 말씀해 주실래요?','제안에서 바꾸고 싶은 조건을 묻는다.'],
       ['저는 서로 동의하는 범위부터 정하고 싶어요.','동의할 범위를 정하자고 제안한다.'],
@@ -251,7 +281,7 @@ For supported true, issues must be empty and evidence must quote a SHORT EXACT s
               { role:'user', content:`직전 출력은 이미 기록된 대사·행동을 그대로 반복했다: ${JSON.stringify(answer)}. 현재 자기 인물의 관점에서 상대에게 답하는 다른 대사와 다음 행동을 작성하라. 새로운 증거나 성공 결과를 만들지는 마라.` }], options));
           }
           let dialogueRepair=false;
-          if(bounded && repeated(answer) && dialogue.options.length){
+          if(!selected && bounded && repeated(answer) && dialogue.options.length){
             const replacement=dialogue.options.find(p=>!repeated(p));
             if(replacement){answer=clone(replacement);dialogueRepair=true;}
           }
@@ -275,7 +305,7 @@ ${dialogue?`이번 턴은 선택에 근거한 대화 모드다. 아래 대사/�
               }
             }
           }
-          if(bounded && repeated(answer)){
+          if(!selected && bounded && repeated(answer)){
             const replacement=dialogue.options.find(p=>!repeated(p));
             if(replacement){answer=clone(replacement);dialogueRepair=true;grounding={supported:true,issues:[],evidence:[{sourceId:run.turns.find(t=>t.kind==='user-choice')?.id || 'world',quote:initialChoice || input.plot.premise}],method:'grounded-dialogue-options'};}
           }
