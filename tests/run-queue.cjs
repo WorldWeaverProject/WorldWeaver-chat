@@ -76,7 +76,7 @@ const keepAlive=setInterval(()=>{},1000);
   assert.equal(aborted,1,'진행 중 요청에 취소 신호 전달');
   assert.match($('status').textContent,/cancelled/);
   const map=$('map').children;assert.equal(map.length,3);
-  const first=map[0].children.find(c=>c.children?.length&&c.children[0]?.children?.[0]?.handlers?.click);
+  const first=map[0].children.find(c=>c.open===true).children[1];
   assert.equal(first.children.length,3,'취소 전 채택한 3턴(첫 선택+2응답)을 지도에 유지');
   assert.ok(JSON.stringify(map[1].children).includes('미실행'),'대기 선택은 시작하지 않음');
   assert.equal($('save-result').disabled,false,'부분 결과 저장 가능');

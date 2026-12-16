@@ -11,7 +11,7 @@ class Element {
 }
 const html=fs.readFileSync(require.resolve('../extension/branch.html'),'utf8');
 const elements=new Map([...html.matchAll(/id="([^"]+)"/g)].map(m=>[m[1],new Element()]));
-const blobs=[],context={WWStory:require('../extension/story-engine.js'),WWBranch:require('../extension/branch-engine.js'),AbortController,Blob,setTimeout,clearTimeout,
+const blobs=[],context={WWStory:require('../extension/story-engine.js'),WWBranch:require('../extension/branch-engine.js'),WWMap:require('../extension/map-engine.js'),AbortController,Blob,setTimeout,clearTimeout,
  URL:{createObjectURL:b=>{blobs.push(b);return 'blob:test';},revokeObjectURL(){}},
  document:{getElementById:id=>elements.get(id),createElement:()=>new Element(),querySelectorAll:()=>[...elements.values()]}};
 let response,saved;context.structuredClone=structuredClone;context.WWVNChoices=require('../extension/vn-choices-capture.js').WWVNChoices;context.captureVNChoicesPage=()=>{};context.chrome={tabs:{query:async()=>[{id:1}]},permissions:{contains:async()=>true},scripting:{executeScript:async()=>response},storage:{local:{set:async data=>{saved=structuredClone(data);},get:async()=>structuredClone(saved || {})}}};

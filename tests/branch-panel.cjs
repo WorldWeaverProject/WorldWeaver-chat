@@ -11,7 +11,7 @@ class Element {
 }
 const html=fs.readFileSync(require.resolve('../extension/branch.html'),'utf8');
 const elements=new Map([...html.matchAll(/id="([^"]+)"/g)].map(m=>[m[1],new Element()]));
-const blobs=[],context={WWStory:require('../extension/story-engine.js'),WWBranch:require('../extension/branch-engine.js'),AbortController,Blob,setTimeout:fn=>fn(),
+const blobs=[],context={WWStory:require('../extension/story-engine.js'),WWBranch:require('../extension/branch-engine.js'),WWMap:require('../extension/map-engine.js'),AbortController,Blob,setTimeout:fn=>fn(),
  URL:{createObjectURL:b=>{blobs.push(b);return 'blob:test';},revokeObjectURL(){}},
  document:{getElementById:id=>elements.get(id),createElement:()=>new Element(),querySelectorAll:()=>[...elements.values()]}};
 vm.createContext(context);vm.runInContext(fs.readFileSync(require.resolve('../extension/branch.js'),'utf8'),context);
@@ -23,7 +23,8 @@ const load=raw=>elements.get('file').handlers.change({target:{files:[{size:1000,
   assert.ok(elements.get('status').textContent.includes('complete'));
   assert.equal(elements.get('map').children.length,2);
   // first branch / first run / first action node opens its own original record
-  const list=elements.get('map').children[0].children.find(c=>c.children[0]?.children[0]?.handlers.click);
+  // 턴 목록은 접기(details) 안에 있다: details > [summary, ul > li > button]
+  const list=elements.get('map').children[0].children.find(c=>c.open===true).children[1];
   list.children[0].children[0].click();assert.ok(elements.get('detail').children.length>2);
   elements.get('save-result').click();const result=JSON.parse(await blobs.at(-1).text());
   assert.equal(result.input.choices[0].action,'고백한다');

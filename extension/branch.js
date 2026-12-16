@@ -51,7 +51,12 @@ function estimate() {
 function showRun(branch, run, targetId) {
   const detail=el('detail'); detail.replaceChildren();
   const title=branch.continuation ? `이어보기 ${branch.continuation.id}: ${branch.continuation.choice.action}` : result.input.choices.find(c=>c.id===branch.choiceId).action;
-  detail.append(node('h2',title),node('p',`${run.id} · seed ${run.seed} · ${run.status} · ${result.input.story.provider.kind}`));
+  const choiceId=branch.continuation ? branch.continuation.parent.choiceId : branch.choiceId, provider=result.input.story.provider;
+  // E05-T04: 상세에는 정확한 실행·턴과 함께 모델·시드·선택·미완결 여부를 보여 준다.
+  detail.append(node('h2',title),node('p',`${globalThis.WWActiveScenarioLabel?.() || ''}선택 ${choiceId} · ${run.id} · seed ${run.seed} · ${run.status} · ${provider.kind}${provider.model ? ` / ${provider.model}` : ''}${targetId ? ` · 선택한 턴 ${targetId}` : ''}`));
+  if(run.status!=='complete') detail.append(node('p',`${WWMap.END[run.status]}: 이 실행은 끝까지 진행되지 않았습니다. 아래 기록은 중단 전까지 채택한 턴이며 결말이 아닙니다.`));
+  const summary=summaryFor({choiceId,continuationId:branch.continuation?.id || null,runId:run.id});
+  if(summary) detail.append(node('p',`모델 요약(확정 아님) · ${summary.title}: ${summary.text} · 근거 ${summary.evidenceTurnIds.join(', ')}`));
   if(branch.continuation) {
     const p=branch.continuation.parent;
     detail.append(node('p',`부모: ${p.continuationId ? `이어보기 ${p.continuationId}` : `선택 ${p.choiceId.toUpperCase()}`} · ${p.runId}의 마지막 턴(${p.lastTurnId}) 뒤에서 시작 · 앞선 기록 ${p.turnCount}턴을 문맥으로 사용`));
@@ -105,8 +110,31 @@ async function runContinuation(parent, action, rounds) {
   }catch(error){el('status').textContent=`이어보기 실패: ${error.message}`;}
   finally{controls.forEach((control,i)=>{if(control.isConnected!==false)control.disabled=disabled[i];});el('stop').disabled=true;el('save-result').disabled=!result;controller=null;}
 }
+function summaryFor(ref){return (result?.summaries || []).find(s=>s.runRef.choiceId===ref.choiceId && (s.runRef.continuationId || null)===(ref.continuationId || null) && s.runRef.runId===ref.runId);}
+function mapFilters(){return {choiceId:el('map-choice')?.value || 'all',status:el('map-status')?.value || 'all',continuations:el('map-continuations') ? el('map-continuations').checked!==false : true};}
+function runVisible(run){const f=mapFilters();return f.status==='all' || (f.status==='complete') === (run.status==='complete');}
+// E05-T02: 실행 하나를 모델로 요약한다. 실패하면 원문 지도는 그대로 두고 이유만 표시한다.
+async function summarizeRun(ref){
+  if(controller || !result) return;
+  controller=new AbortController();el('status').textContent=`요약 중 · ${ref.choiceId} ${ref.continuationId || ''} ${ref.runId}`;
+  try{const done=await WWMap.summarize(result,ref,{signal:controller.signal});
+    if(done.summary){result=done.result;globalThis.WWOnBranchResult?.(result);render();el('status').textContent=`요약을 추가했습니다 · 모델 요약이며 확정 상태가 아닙니다.`;}
+    else el('status').textContent=done.error;}
+  catch(error){el('status').textContent=`요약 중단: ${error.message}`;}
+  finally{controller=null;}
+}
 function renderRun(container, owner, run, choiceId, continuationId) {
+  if(!runVisible(run)) return;
   container.append(node('h4',`${run.id} · ${run.status}`),node('small',`seed ${run.seed}`));
+  const ref={choiceId,continuationId,runId:run.id},summary=summaryFor(ref);
+  if(summary){
+    const box=node('div');box.className='summary';box.append(node('p',`모델 요약(확정 아님) · ${summary.title}: ${summary.text}`));
+    for(const turnId of summary.evidenceTurnIds){const go=node('button',`근거 ${turnId}`);go.type='button';go.addEventListener('click',()=>showRun(owner,run,turnId));box.append(go);}
+    container.append(box);
+  } else if(run.turns.length && result.input.story.provider.kind==='ollama') {
+    const make=node('button','이 실행 장면 요약 만들기 (모델 요약)');make.type='button';make.addEventListener('click',()=>summarizeRun(ref));container.append(make);
+  }
+  const fold=node('details');fold.open=true;fold.append(node('summary',`턴 ${run.turns.length}개 · 접기/펼치기`));
   const list=node('ul');
   if(!run.turns.length) container.append(node('p',run.error || '생성된 기록 없음'));
   for(const turn of run.turns) {
@@ -117,14 +145,15 @@ function renderRun(container, owner, run, choiceId, continuationId) {
       eventButton.addEventListener('click',()=>showRun(owner,run,turn.id));eventItem.append(eventButton);list.append(eventItem);
     }
   }
-  container.append(list);
+  fold.append(list);container.append(fold);
+  container.append(node('p',WWMap.END[run.status]));
   if(run.error) container.append(node('p',run.error));
   if(run.status==='complete') {
     const more=node('button','↳ 이 실행 끝에서 이어보기');more.type='button';more.className='continue';
     const slot=node('div');more.addEventListener('click',()=>continueForm(slot,{choiceId,continuationId,runId:run.id}));
     container.append(more,slot);
   }
-  for(const child of childrenOf(choiceId,continuationId,run.id)) {
+  for(const child of mapFilters().continuations ? childrenOf(choiceId,continuationId,run.id) : []) {
     const section=node('section');section.className='branch continuation';
     section.append(node('h3',`↳ 이어보기 ${child.id}: ${child.choice.action}`));
     for(const childRun of child.batch.runs) renderRun(section,{continuation:child},childRun,choiceId,child.id);
@@ -133,12 +162,21 @@ function renderRun(container, owner, run, choiceId, continuationId) {
 }
 function render() {
   el('map').replaceChildren(); el('detail').replaceChildren();
+  if(el('map-count')) el('map-count').textContent='';
   if(!result) return;
+  // E05-T03: 선택 필터 목록은 결과의 선택 ID로 만든다. 없는 값이면 전체로 되돌린다.
+  const picker=el('map-choice');
+  if(picker){const keep=picker.value;picker.replaceChildren();const all=node('option','전체');all.value='all';picker.append(all);
+    for(const choice of result.input.choices){const option=node('option',`${choice.id} · ${choice.action.slice(0,30)}`);option.value=choice.id;picker.append(option);}
+    picker.value=result.input.choices.some(c=>c.id===keep) ? keep : 'all';}
+  const f=mapFilters(),graph=WWMap.filter(WWMap.build(result),f);
+  if(el('map-count')) el('map-count').textContent=`${globalThis.WWActiveScenarioLabel?.() || ''}표시 중: 실행 ${graph.nodes.filter(n=>n.kind==='run').length}개 · 턴 ${graph.nodes.filter(n=>n.kind==='turn').length}개 · 대안 간선 ${graph.edges.filter(e=>e.kind==='alternative').length} · 이어보기 ${graph.edges.filter(e=>e.kind==='continuation').length}`;
   for(const choice of result.input.choices) {
+    if(f.choiceId!=='all' && f.choiceId!==choice.id) continue;
     const section=node('section'); section.className='branch';
     section.append(node('h3',choice.action));
     const branch=result.branches.find(b=>b.choiceId===choice.id);
-    if(!branch) {section.append(node('p','미실행')); el('map').append(section); continue;}
+    if(!branch) {if(f.status==='complete') continue; const reason=result.queue?.find(q=>q.choiceId===choice.id)?.reason;section.append(node('p',`미실행${reason ? ` · ${reason}` : ''} · 결말 아님`)); el('map').append(section); continue;}
     for(const run of branch.batch.runs) renderRun(section,branch,run,choice.id,null);
     el('map').append(section);
   }
@@ -171,6 +209,7 @@ el('file').addEventListener('change',async event=>{
   finally{event.target.value='';}
 });
 el('choice-c').addEventListener('input',estimate);
+for(const id of ['map-choice','map-status','map-continuations']) el(id)?.addEventListener('change',render);
 el('add-event').addEventListener('click',()=>{try{addEventRule();}catch(error){el('status').textContent=error.message;}});
 el('start').addEventListener('click',async()=>{
   if(controller) return;
@@ -183,6 +222,17 @@ el('start').addEventListener('click',async()=>{
     const next=await WWBranch.run(request,{signal:controller.signal,onProgress:p=>{el('status').textContent=`선택 ${p.choiceId.toUpperCase()} · ${p.run}회 · ${p.calls}/${p.total}행동 기록 · 큐 ${queueText}`;},
       onQueue:q=>{queueText=queueSummary(q);}});
     result=next; globalThis.WWOnBranchResult?.(result); render(); el('status').textContent=`${result.status} · ${request.story.provider.kind} · ${queueSummary(result.queue)} · 결과는 가능한 전개 표본입니다.`;
+    if(el('summaries-enabled')?.checked && request.story.provider.kind==='ollama') {
+      // 이야기 기록을 저장한 뒤에 요약한다. 요약 실패는 기록을 바꾸지 않는다.
+      const notes=[];
+      for(const b of result.branches) for(const run of b.batch.runs) if(run.turns.length){
+        if(controller.signal.aborted) break;
+        const done=await WWMap.summarize(result,{choiceId:b.choiceId,continuationId:null,runId:run.id},{signal:controller.signal});
+        if(done.summary) result=done.result; else notes.push(`${b.choiceId}/${run.id}: ${done.error}`);
+      }
+      globalThis.WWOnBranchResult?.(result); render();
+      el('status').textContent=`${result.status} · 장면 요약 ${result.summaries?.length || 0}개(모델 요약, 확정 아님)${notes.length ? ` · 요약 실패 ${notes.join(' / ')}` : ''}`;
+    }
   }catch(error){el('status').textContent=error.message;}
   finally{controls.forEach((control,i)=>{control.disabled=disabled[i];});el('stop').disabled=true;el('save-result').disabled=!result;controller=null;}
 });

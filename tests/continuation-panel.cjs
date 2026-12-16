@@ -15,7 +15,7 @@ class Element {
 const walk=(root,out=[])=>{out.push(root);for(const child of root.children||[])walk(child,out);return out;};
 const html=fs.readFileSync(require.resolve('../extension/branch.html'),'utf8');
 const elements=new Map([...html.matchAll(/id="([^"]+)"/g)].map(m=>[m[1],new Element()]));
-const blobs=[],context={WWStory:require('../extension/story-engine.js'),WWBranch:require('../extension/branch-engine.js'),AbortController,Blob,setTimeout:fn=>fn(),
+const blobs=[],context={WWStory:require('../extension/story-engine.js'),WWBranch:require('../extension/branch-engine.js'),WWMap:require('../extension/map-engine.js'),AbortController,Blob,setTimeout:fn=>fn(),
  URL:{createObjectURL:b=>{blobs.push(b);return 'blob:test';},revokeObjectURL(){}},
  document:{getElementById:id=>elements.get(id),createElement:tag=>new Element(tag),querySelectorAll:()=>[...elements.values()]}};
 vm.createContext(context);vm.runInContext(fs.readFileSync(require.resolve('../extension/branch.js'),'utf8'),context);

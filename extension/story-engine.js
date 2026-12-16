@@ -346,6 +346,6 @@ ${dialogue?`이번 턴은 선택에 근거한 대화 모드다. 아래 대사/�
     batch.completedAt = new Date().toISOString();
     return batch;
   }
-  return { VERSION, validate, normalizeCapture, prompt, runBatch, ollama, groundingSources, checkGrounding, reviewGrounding, strictGrounding, validateEvents, dialogueOptions };
+  return { VERSION, validate, normalizeCapture, prompt, runBatch, ollama, requestJSON, groundingSources, checkGrounding, reviewGrounding, strictGrounding, validateEvents, dialogueOptions };
 })();
 if (typeof module !== 'undefined') module.exports = WWStory;

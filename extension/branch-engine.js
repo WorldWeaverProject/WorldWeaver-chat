@@ -100,6 +100,7 @@ const WWBranch = (() => {
       }
     }
     validateContinuations(raw, input);
+    validateSummaries(raw);
     return clone(raw);
   }
   // ── E06 관심 가지 이어보기 ─────────────────────────────────────────────
@@ -180,6 +181,29 @@ const WWBranch = (() => {
       view.continuations.push(item);
     }
   }
-  return {validate, run, validateResult, checkpoint, continueRun};
+  function findRun(result, ref) {
+    if (ref.continuationId) return result.continuations?.find(c => c.id === ref.continuationId && c.parent.choiceId === ref.choiceId)?.batch.runs.find(r => r.id === ref.runId);
+    return result.branches.find(b => b.choiceId === ref.choiceId)?.batch.runs.find(r => r.id === ref.runId);
+  }
+  // E05-T02 장면 요약 검증: 근거 턴은 같은 실행에만 있어야 한다. 요약은 모델이 만든 것이며 확정 상태가 아니다.
+  function checkSummary(result, summary) {
+    if (!summary || typeof summary.id !== 'string' || !/^sum_[a-zA-Z0-9_-]{1,120}$/.test(summary.id)) throw new Error('요약 ID가 잘못되었습니다.');
+    const run = findRun(result, summary.runRef || {});
+    if (!run) throw new Error(`요약 ${summary.id}의 실행 참조를 찾지 못했습니다.`);
+    if (summary.origin !== 'model-summary' || summary.confirmed !== false) throw new Error('요약은 모델 요약(확정 아님)으로만 저장합니다.');
+    for (const [value, name, max] of [[summary.title, '요약 제목', 80], [summary.text, '요약 내용', 600], [summary.model, '요약 모델', 100]]) if (typeof value !== 'string' || !value.trim() || value.length > max) throw new Error(`${name}을 확인하세요.`);
+    if (!Array.isArray(summary.evidenceTurnIds) || !summary.evidenceTurnIds.length || summary.evidenceTurnIds.length > 12) throw new Error('요약 근거 턴이 필요합니다.');
+    const own = new Set(run.turns.map(t => t.id));
+    const foreign = summary.evidenceTurnIds.filter(id => !own.has(id));
+    if (foreign.length) throw new Error(`요약 근거가 다른 실행의 턴을 가리킵니다: ${foreign.join(', ')}`);
+    return summary;
+  }
+  function validateSummaries(result) {
+    if (result.summaries === undefined) return;
+    if (!Array.isArray(result.summaries) || result.summaries.length > 60) throw new Error('요약 기록을 확인하세요.');
+    const ids = new Set();
+    for (const s of result.summaries) { checkSummary(result, s); if (ids.has(s.id)) throw new Error('요약 ID가 중복됐습니다.'); ids.add(s.id); }
+  }
+  return {validate, run, validateResult, checkpoint, continueRun, findRun, checkSummary};
 })();
 if (typeof module !== 'undefined') module.exports = WWBranch;

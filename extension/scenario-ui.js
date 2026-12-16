@@ -162,3 +162,5 @@ el('run-project').addEventListener('click', async () => {
   }
 });
 globalThis.WWScenarioUIReady = true;
+// E05-T04: 상세 패널에 현재 시나리오를 함께 표시한다.
+globalThis.WWActiveScenarioLabel = () => project && activeScenario() ? `시나리오 ${activeScenario().id} · ${activeScenario().title} · ` : '';
