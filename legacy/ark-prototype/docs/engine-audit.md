@@ -4,7 +4,7 @@
 
 ## 확인한 엔진
 
-- 원본: `C:/Users/KwonYeongmin/Work/Project/WorldWeaver/WorldWeaver-engine/tests/worldweaver-2/worldweaver-2/src/engine.js`
+- 원본: `(로컬) WorldWeaver-engine/tests/worldweaver-2/worldweaver-2/src/engine.js`
 - 코드의 ENGINE_VERSION: `2.2.1-proto` (README의 2.2.0 표기와 다름)
 - 원본 SHA256: `8131DE683AF798F9F6B2EEBF78295EC79BFCB83F0745904243B993E2BEB36205`
 - `extension/vendor/engine.js`는 수정하지 않은 사본. 인증·Plus 서버·실험 데이터·Unreal 에셋은 복사하지 않음.

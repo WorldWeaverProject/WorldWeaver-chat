@@ -10,7 +10,7 @@
 
 ## 작업 위치 변경 — 2026-12-17
 
-현재 작업 경로: C:\Users\KwonYeongmin\Work\Project\WorldWeaver\WorldWeaver-chat
+현재 작업 경로: (로컬 작업 폴더)
 
 기존 위치의 156개 파일과 새 위치의 SHA256을 대조했고 Git HEAD·원격·미커밋 변경이 보존됐음을 확인했다. 원래 Documents\ChatGPT 아래 작업본은 백업으로 복구·보존했다. 이후 수정은 새 위치만 기준으로 한다. 새 위치에서 승인 사건·패널 검사도 통과했다. 앱의 작업 폴더 연결 도구는 업데이트 준비로 일시 중단되어 연결 변경을 완료하지 못했다.
 
@@ -72,7 +72,7 @@
 - [Epic·Task 백로그](epic/implementation-backlog.md): 11 Epic / 44 Task. 완료 체크는 각 Task 기준.
 - [이전 진행 기록](verification/progress-history-2026-12-17.md): 과거 실패·수정 이력 보존. 현재 상태와 구분.
 
-커밋·푸시는 아직 하지 않았다. 현재 변경은 로컬에만 있다.
+2026-12-17: 0.3.18까지 커밋했다. 제출용으로 README를 재구성하고 이전 시제품을 `legacy/ark-prototype`로 옮겼다.
 
 최근 검수 근거: [사용자 저장 결과 검수](verification/manual-result-review.md). Mock 실행이며 E10-T02는 부분 검수 상태다.
 

@@ -3,7 +3,7 @@
 검수일: 2026-12-17
 
 - 사용자 보고: Chrome에서 선택별 실행 후 비교 결과 저장 완료.
-- 원본: `C:\Users\KwonYeongmin\Downloads\worldweaver-branch-result.json`
+- 원본: `Downloads/worldweaver-branch-result.json`
 - 크기: 10900 bytes
 - SHA256: `9d8edd2ac6ced764e901a436f3fdbd52d58a8ee24809e29c67632e3a4f2ce87c`
 - 형식: worldweaver.branch-result v1.0 / 실행기 0.3.0
