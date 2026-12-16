@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>WorldWeaver · 선택 비교</title><link rel="stylesheet" href="panel.css"><link rel="stylesheet" href="branch.css"></head>
+<body><main><a href="creator.html">← 플롯 입력으로 돌아가기</a><h1>같은 시작, 다른 선택</h1>
+<p>플롯 입력 화면에서 바로 전달하거나 저장한 실행 입력을 불러오세요. 동일한 시작 상황에서 첫 행동만 바꾸어 비교합니다. 제타의 실제 응답을 예측하는 결과는 아닙니다.</p>
+<p id="transfer-status" role="status" aria-live="polite">플롯 입력 화면의 ‘현재 입력으로 선택 비교 시작’을 사용하면 파일 없이 가져옵니다.</p>
+<label for="file">입력 또는 저장한 비교 결과</label><input id="file" type="file" accept=".json,application/json">
+<p id="context">입력을 불러오지 않았습니다.</p>
+<h2>VN 선택지 가져오기 <small>연동 버전 0.3.18</small></h2>
+<p>실행 입력을 먼저 불러온 뒤 제타의 ‘인트로’ 탭에서 선택지를 모두 펼쳐주세요. 읽기는 입력을 바꾸지 않습니다.</p>
+<button id="capture-vn-choices">현재 VN 선택지 읽기</button><button id="restore-vn-choices">저장한 선택 비교 입력 복원</button>
+<small>복원은 선택지 적용 당시 저장한 실행 입력 전체로 현재 화면을 교체합니다. 이후 수동 수정은 ‘비교 입력 저장’으로 파일에 보관하세요.</small>
+<p id="vn-choices-status" role="status" aria-live="polite">원문 확인 후 비교할 선택지 2~3개를 적용하세요.</p>
+<section id="vn-choices-review" hidden><p id="vn-choices-source"></p><div id="vn-choices-list"></div>
+<p>적용하면 A·B·C를 선택한 원문으로 교체합니다. 이전 선택의 비공개 의도와 승인 사건을 모두 초기화합니다. 세계관·등장인물·시작 상황은 유지합니다.</p>
+<button id="apply-vn-choices" disabled>확인한 선택지 적용</button></section>
+<label for="choice-a">선택 A · 구체적인 행동</label><textarea id="choice-a" maxlength="1600" rows="2" placeholder="비밀을 솔직하게 고백한다."></textarea>
+<label for="private-a">A · 플레이어만 아는 사실·의도 (선택)</label><textarea id="private-a" maxlength="1600" rows="2"></textarea>
+<label for="choice-b">선택 B · 구체적인 행동</label><textarea id="choice-b" maxlength="1600" rows="2" placeholder="상대에게 다른 화제를 꺼내며 질문한다."></textarea>
+<label for="private-b">B · 플레이어만 아는 사실·의도 (선택)</label><textarea id="private-b" maxlength="1600" rows="2"></textarea>
+<label for="choice-c">선택 C · 선택 사항</label><textarea id="choice-c" maxlength="1600" rows="2"></textarea>
+<label for="private-c">C · 플레이어만 아는 사실·의도 (선택)</label><textarea id="private-c" maxlength="1600" rows="2"></textarea>
+<p>선택 행동에는 상대가 보거나 들을 수 있는 말과 행동만 적으세요. 숨긴 사실은 비공개 칸에 넣으면 플레이어 응답에만 전달됩니다. 공개 칸에 적힌 비밀을 자동으로 지우지는 않습니다.</p>
+<h2>작성자가 허용한 사건·결과</h2>
+<p>선택과 라운드에 연결한 사건만 확정됩니다. 선행 사건이 있으면 그 사건 뒤에만 적용됩니다. AI가 판단한 성공이나 실제 제타의 결과가 아니라, 작성자가 정한 시험 조건입니다.</p>
+<div id="event-rules"></div><button id="add-event" disabled>승인 사건 추가</button>
+<p id="estimate">반복 횟수·라운드·모델은 불러온 입력을 사용합니다.</p>
+<small>같은 대사·행동이 그대로 반복되면 해당 응답만 최대 1회 재요청합니다. 예상 호출 수보다 늘 수 있으며, 여전히 반복되면 경고를 표시합니다.</small>
+<p>설정 엄격 모드: 원문 사실·출처가 있는 인용·선택에 근거한 질문과 제안만 채택합니다. 새 증거나 사건의 발견·성공 결과는 만들지 않습니다. 거절되면 한 번 다시 작성하고, 재거절 시 앞선 기록을 보존한 채 중단합니다. 표현과 행동의 자유도는 제한되며 재작성 호출이 늘 수 있습니다.</p>
+<aside>Ollama는 설정과 대화를 이 컴퓨터의 127.0.0.1:11434에 전달합니다. Mock은 연결 점검이며 이야기를 생성하지 않습니다. 지도에는 원문 행동을 표시하며, 행동의 성공을 판정하지 않습니다.</aside>
+<button id="save-input" disabled>비교 입력 저장</button><button id="start" disabled>선택별 실행</button><button id="stop" disabled>중단</button>
+<p id="status" role="status" aria-live="polite">실행 전입니다.</p><button id="save-result" disabled>비교 결과 저장</button>
+<h2>분기 지도</h2><p>선택 → 반복 실행 → 라운드별 행동 순서입니다. 노드를 누르면 해당 실행의 원문이 열립니다.</p><nav id="map" aria-label="이야기 분기 지도"></nav>
+<section id="detail" tabindex="-1" aria-label="선택한 실행 원문"></section>
+<details><summary>CLI 재실행</summary><code>node scripts/run-branch.cjs input.json output.json</code></details>
+</main><script src="branch-health.js"></script><script src="story-engine.js"></script><script src="branch-engine.js"></script><script src="branch.js"></script><script src="vn-choices-capture.js"></script><script src="vn-choices-ui.js"></script><script src="branch-transfer.js"></script></body></html>

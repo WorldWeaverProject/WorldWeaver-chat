@@ -1,0 +1,9 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>WorldWeaver · VN 연결 검증</title><link rel="stylesheet" href="panel.css"></head><body><main>
+<a href="creator.html">← 플롯 입력</a><h1>VN 연결 검증</h1><small>진단 버전 0.3.10</small>
+<p>제타 VN 제작 탭에서 확장 아이콘을 눌러 패널을 연 뒤 사용하세요. 페이지와 설정을 수정하지 않고 현재 보이는 입력란만 읽습니다.</p>
+<button id="grant">제타·VN 편집 프레임 읽기 권한 요청</button>
+<label for="values"><input id="values" type="checkbox">원문 값도 표시하기 (기본은 필드와 글자 수만)</label>
+<label for="probe-kind">검사할 화면</label><select id="probe-kind"><option value="choices">인트로 탭·선택지</option><option value="intro">인트로 편집 창</option><option value="general">그 밖의 제작 화면</option></select><button id="probe">현재 VN 화면 검사</button><p id="status" role="status" aria-live="polite">검사 전입니다.</p><pre id="report"></pre><button id="save" disabled>검증 결과 저장</button>
+<p>결과에 labs 프레임과 known 필드의 상태가 나와야 합니다. 다른 탭의 not-collected는 빈 값과 다릅니다. 저장 전 원문 포함 여부를 확인하세요.</p>
+</main><script src="vn-probe.js"></script><script src="diagnostics.js"></script></body></html>

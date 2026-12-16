@@ -1,0 +1,140 @@
+'use strict';
+const el = id => document.getElementById(id);
+let storyInput = null, result = null, controller = null;
+let choiceIds = ['a','b','c'], eventSeq = 0;
+const eventRows = new Map();
+function node(tag, text) {const item = document.createElement(tag); if (text !== undefined) item.textContent = text; return item;}
+function refreshDependencies() {
+  for (const row of eventRows.values()) {
+    row.dependencies.replaceChildren();
+    for (const other of eventRows.values()) {
+      if(other.id === row.id) continue;
+      const option=node('option',other.fact.value || '내용을 입력하지 않은 사건');option.value=other.id;option.selected=row.requires.includes(other.id);row.dependencies.append(option);
+    }
+  }
+}
+function addEventRule(rule = {}) {
+  if(eventRows.size >= 24) throw new Error('승인 사건은 최대 24개입니다.');
+  let id=rule.id; if(!id) do{id=`approved_${++eventSeq}`;}while(eventRows.has(id));
+  const field=node('fieldset'),legend=node('legend','승인할 사건'),choice=node('select'),round=node('input'),fact=node('textarea'),dependencies=node('select');
+  ['a','b','c'].forEach((key,index)=>{const option=node('option',`선택 ${key.toUpperCase()}`);option.value=choiceIds[index];choice.append(option);});
+  choice.value=rule.choiceId || choiceIds[0];round.type='number';round.min='1';round.max=String(storyInput?.rounds || 8);round.value=String(rule.afterRound || 1);
+  fact.rows=3;fact.maxLength=1200;fact.value=rule.fact || '';dependencies.multiple=true;
+  const row={id,choice,round,fact,dependencies,requires:rule.requires || []};eventRows.set(id,row);
+  for(const [caption,control,key] of [['연결할 선택',choice,'choice'],['몇 라운드를 마친 뒤 적용할까요?',round,'round'],['확정할 사건·결과',fact,'fact'],['먼저 일어나야 하는 사건 (없으면 선택하지 않음)',dependencies,'requires']]) {
+    const label=node('label',caption);control.id=`${id}_${key}`;label.htmlFor=control.id;field.append(label,control);
+  }
+  const remove=node('button','이 사건 제외');remove.type='button';remove.addEventListener('click',()=>{field.remove();eventRows.delete(id);for(const item of eventRows.values())item.requires=item.requires.filter(value=>value!==id);refreshDependencies();});
+  fact.addEventListener('change',refreshDependencies);
+  dependencies.addEventListener('change',()=>{row.requires=[...dependencies.selectedOptions].map(option=>option.value);});
+  field.append(remove);el('event-rules').append(field);refreshDependencies();
+}
+function input() {
+  if (!storyInput) throw new Error('실행 입력을 먼저 불러오세요.');
+  return WWBranch.validate({format:'worldweaver.branch-input',version:'1.0',story:storyInput,
+    choices:['a','b','c'].map((key,index)=>({key,id:choiceIds[index]})).filter(item => item.key !== 'c' || el('choice-c').value.trim()).map(item => ({id:item.id,action:el(`choice-${item.key}`).value,privateIntent:el(`private-${item.key}`).value})),
+    eventRules:[...eventRows.values()].map(row=>({id:row.id,choiceId:row.choice.value,afterRound:Number(row.round.value),fact:row.fact.value,requires:[...row.requires]}))});
+}
+function save(value, filename) {
+  const url = URL.createObjectURL(new Blob([JSON.stringify(value,null,2)],{type:'application/json'}));
+  const a = node('a'); a.href=url; a.download=filename; a.click(); setTimeout(() => URL.revokeObjectURL(url),1000);
+}
+function estimate() {
+  if (!storyInput) return;
+  const count = el('choice-c').value.trim() ? 3 : 2;
+  const slots = count * storyInput.runs * storyInput.rounds * (storyInput.plot.characters.length+1);
+  const calls = slots - count * storyInput.runs;
+  el('estimate').textContent=`선택 ${count}개 × ${storyInput.runs}회 × ${storyInput.rounds}라운드 · ${storyInput.provider.kind} / ${storyInput.provider.model || '연결 점검'} · 첫 행동 고정 후 AI 호출 ${calls}회${storyInput.provider.kind === 'mock' ? ' (Mock 실제 호출 0회)' : ''}`;
+}
+function showRun(branch, run, targetId) {
+  const detail=el('detail'); detail.replaceChildren();
+  const choice=result.input.choices.find(c=>c.id===branch.choiceId);
+  detail.append(node('h2',choice.action),node('p',`${run.id} · seed ${run.seed} · ${run.status} · ${result.input.story.provider.kind}`));
+  if(run.error) detail.append(node('p',run.error));
+  if(run.rejectedDrafts?.length) {
+    const rejected=node('details'); rejected.append(node('summary',`설정 검증에서 제외된 응답 ${run.rejectedDrafts.length}개 · 이야기 기록에 미반영`));
+    for(const draft of run.rejectedDrafts) rejected.append(node('p',`${draft.actorId} · ${draft.review.issues.join(' / ')}`));
+    detail.append(rejected);
+  }
+  for(const turn of run.turns) {
+    const block=node('article');
+    block.append(node('h3',`${turn.round}라운드 · ${turn.name}`),node('p',turn.say),node('p',turn.action),node('small',`${turn.id} · ${turn.kind === 'user-choice' ? '사용자가 지정한 첫 선택' : 'AI 역할극 / 행동 성공 미판정'}`));
+    if(turn.dialogue?.responseOrigin==='bounded-diversity-repair') block.append(node('small','반복 완화: 허용된 대화 제안 중 중복 없는 응답으로 교체 · 자유 생성 아님'));
+    if(turn.qualityRetry) block.append(node('small','동일 응답 감지로 1회 재요청함'));
+    if(turn.grounding) block.append(node('small',`설정 근거 검사 · ${turn.grounding.method === 'grounded-dialogue-options' ? '선택 근거 대화 규칙' : turn.grounding.method === 'strict-closed-world' ? '엄격 표현 규칙' : '모델 검수'} · ${turn.grounding.evidence.map(e=>e.sourceId).join(', ')}`));
+    for(const warning of turn.qualityWarnings || []) block.append(node('p',warning));
+    for(const event of run.events || []) if(event.afterTurnId === turn.id) block.append(node('h4','작성자 승인 사건'),node('p',event.fact),node('small',`${event.id} · ${event.round}라운드 종료 후 규칙 적용 · AI 추론 결과 아님`));
+    detail.append(block);
+    if(turn.id===targetId) block.setAttribute('data-selected','true');
+  }
+  detail.focus();
+  const selected=detail.querySelector('[data-selected]'); if(selected) selected.scrollIntoView({block:'nearest'});
+}
+function render() {
+  el('map').replaceChildren(); el('detail').replaceChildren();
+  if(!result) return;
+  for(const choice of result.input.choices) {
+    const section=node('section'); section.className='branch';
+    section.append(node('h3',choice.action));
+    const branch=result.branches.find(b=>b.choiceId===choice.id);
+    if(!branch) {section.append(node('p','미실행')); el('map').append(section); continue;}
+    for(const run of branch.batch.runs) {
+      section.append(node('h4',`${run.id} · ${run.status}`),node('small',`seed ${run.seed}`));
+      const list=node('ul');
+      if(!run.turns.length) section.append(node('p',run.error || '생성된 기록 없음'));
+      for(const turn of run.turns) {
+        const li=node('li'),button=node('button',`${turn.qualityWarnings?.length ? '⚠ ' : ''}${turn.round} · ${turn.name}: ${turn.action}`);
+        button.addEventListener('click',()=>showRun(branch,run,turn.id)); li.append(button); list.append(li);
+        for(const event of run.events || []) if(event.afterTurnId === turn.id) {
+          const eventItem=node('li'),eventButton=node('button',`✓ 작성자 승인 사건: ${event.fact}`);
+          eventButton.addEventListener('click',()=>showRun(branch,run,turn.id));eventItem.append(eventButton);list.append(eventItem);
+        }
+      }
+      section.append(list);
+      if(run.error) section.append(node('p',run.error));
+    }
+    el('map').append(section);
+  }
+}
+function loadBranchInput(raw){
+    // 모든 검증을 마친 뒤에만 현재 프로젝트를 바꾼다.
+    let nextStory, nextResult=null, choices=[], rules=[];
+    if(raw.format==='worldweaver.branch-result') {nextResult=WWBranch.validateResult(raw); nextStory=nextResult.input.story; choices=nextResult.input.choices;rules=nextResult.input.eventRules || [];}
+    else if(raw.format==='worldweaver.branch-input') {const valid=WWBranch.validate(raw); nextStory=valid.story; choices=valid.choices;rules=valid.eventRules || [];}
+    else nextStory=WWStory.validate(raw);
+    storyInput=nextStory; result=nextResult;
+    choiceIds=['a','b','c'].map((id,index)=>choices[index]?.id || id);
+    eventRows.clear();el('event-rules').replaceChildren();for(const rule of rules)addEventRule(rule);
+    ['a','b','c'].forEach((id,index)=>{el(`choice-${id}`).value=choices[index]?.action || '';el(`private-${id}`).value=choices[index]?.privateIntent || '';});
+    el('context').textContent=`${storyInput.plot.title} · 시작: ${storyInput.plot.opening}`;
+    el('start').disabled=false; el('save-input').disabled=false; el('save-result').disabled=!result;el('add-event').disabled=false;
+    render(); estimate(); el('status').textContent='불러왔습니다. 선택과 실행 조건을 확인하세요.';
+    globalThis.WWClearChoicesReview?.();
+}
+el('file').addEventListener('change',async event=>{
+  try {
+    const file=event.target.files[0]; if(!file) return;
+    if(file.size>5000000) throw new Error('파일은 5MB 이하여야 합니다.');
+    const raw=JSON.parse(await file.text());
+    loadBranchInput(raw);
+  }catch(error){el('status').textContent=`불러오기 실패: ${error.message}`;}
+  finally{event.target.value='';}
+});
+el('choice-c').addEventListener('input',estimate);
+el('add-event').addEventListener('click',()=>{try{addEventRule();}catch(error){el('status').textContent=error.message;}});
+el('start').addEventListener('click',async()=>{
+  if(controller) return;
+  let request; try{request=input();}catch(error){el('status').textContent=error.message;return;}
+  controller=new AbortController();
+  const controls=[...document.querySelectorAll('input,textarea,button')].filter(control=>control!==el('stop'));
+  const disabled=controls.map(control=>control.disabled); controls.forEach(control=>{control.disabled=true;}); el('stop').disabled=false;
+  el('status').textContent='실행 중…';
+  try{
+    const next=await WWBranch.run(request,{signal:controller.signal,onProgress:p=>{el('status').textContent=`선택 ${p.choiceId.toUpperCase()} · ${p.run}회 · ${p.calls}/${p.total}행동 기록`;}});
+    result=next; render(); el('status').textContent=`${result.status} · ${request.story.provider.kind} · 결과는 가능한 전개 표본입니다.`;
+  }catch(error){el('status').textContent=error.message;}
+  finally{controls.forEach((control,i)=>{control.disabled=disabled[i];});el('stop').disabled=true;el('save-result').disabled=!result;controller=null;}
+});
+el('stop').addEventListener('click',()=>controller?.abort());
+el('save-input').addEventListener('click',()=>{try{save(input(),'worldweaver-branch-input.json');}catch(error){el('status').textContent=error.message;}});
+el('save-result').addEventListener('click',()=>{if(result)save(result,'worldweaver-branch-result.json');});

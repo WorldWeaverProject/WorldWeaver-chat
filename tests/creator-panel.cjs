@@ -31,6 +31,15 @@ vm.runInContext(fs.readFileSync(require.resolve('../extension/creator.js'), 'utf
   const exported = JSON.parse(await blobs[0].text());
   assert.deepEqual(exported.plot.characters, example.plot.characters);
   assert.equal(exported.rounds, 3);
+  assert.ok(elements.get('export-input-status').textContent.includes('다운로드를 요청'));
+  const count=blobs.length;elements.get('opening').value='';elements.get('player-goal').value='';
+  elements.get('export-input').click();assert.equal(blobs.length,count);
+  assert.ok(elements.get('export-input-status').textContent.includes('시작 상황·에피소드'));
+  assert.ok(elements.get('export-input-status').textContent.includes('가상 플레이어의 목표'));
+  elements.get('opening').value=example.plot.opening;elements.get('player-goal').value=example.player.goal;
+  elements.get('runs').value='99';elements.get('export-input').click();assert.equal(blobs.length,count);assert.ok(elements.get('export-input-status').textContent.includes('반복 수'));
+  elements.get('runs').value=String(example.runs);elements.get('export-input').click();assert.equal(blobs.length,count+1);
+
   await elements.get('capture').click();
   assert.ok(elements.get('capture-status').textContent.includes('가져오기 실패'));
   assert.equal(elements.get('run-batch').disabled, false);

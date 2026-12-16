@@ -1,11 +1,28 @@
 {
   "manifest_version": 3,
   "name": "WorldWeaver — 플롯 리허설",
-  "version": "0.2.0",
+  "version": "0.3.18",
   "description": "제타 크리에이터의 플롯 반복 테스트와 서사 실행 입력·결과 내보내기",
-  "permissions": ["sidePanel", "activeTab", "scripting"],
-  "host_permissions": ["http://127.0.0.1/*"],
-  "action": { "default_title": "WorldWeaver 열기" },
-  "background": { "service_worker": "background.js" },
-  "side_panel": { "default_path": "creator.html" }
+  "permissions": [
+    "sidePanel",
+    "activeTab",
+    "scripting",
+    "storage"
+  ],
+  "host_permissions": [
+    "http://127.0.0.1/*"
+  ],
+  "action": {
+    "default_title": "WorldWeaver 열기"
+  },
+  "background": {
+    "service_worker": "background.js"
+  },
+  "side_panel": {
+    "default_path": "creator.html"
+  },
+  "optional_host_permissions": [
+    "https://zeta-ai.io/*",
+    "https://labs.zeta-ai.io/*"
+  ]
 }

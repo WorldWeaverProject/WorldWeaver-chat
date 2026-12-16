@@ -25,7 +25,7 @@ const fixture = () => ({ format: 'worldweaver.story-input', version: '1.0',
   const ai = fixture(); ai.provider = { kind: 'ollama', model: 'test-adapter' };
   const prompts = [];
   const generated = await engine.runBatch(ai, { generate: async messages => {
-    prompts.push(messages); return { say: '책을 찾아보자.', action: '서가를 살핀다.' };
+    prompts.push(messages); return { say: '책을 찾아보자.', action: `서가를 살핀다. ${prompts.length}` };
   } });
   assert.equal(generated.status, 'complete');
   assert.equal(JSON.parse(prompts[1][1].content).history.length, 1);
@@ -54,6 +54,10 @@ const fixture = () => ({ format: 'worldweaver.story-input', version: '1.0',
   } });
   assert.equal(sent.url, 'http://127.0.0.1:11434/api/chat');
   assert.equal(sent.payload.stream, false); assert.equal(turn.say, '확인');
+  await engine.ollama([], { model: 'qwen3:4b', seed: 7, fetchFn: async (url, options) => {
+    assert.equal(JSON.parse(options.body).think, false);
+    return { ok: true, json: async () => ({ message: { content: JSON.stringify({ say: '확인', action: '기록' }) } }) };
+  } });
   const work = fs.mkdtempSync(path.join(os.tmpdir(), 'ww-story-'));
   const inputPath = path.join(work, 'input.json'), outputPath = path.join(work, 'output.json');
   fs.writeFileSync(inputPath, JSON.stringify(input));

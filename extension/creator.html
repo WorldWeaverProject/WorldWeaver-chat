@@ -3,8 +3,48 @@
 <title>WorldWeaver · 플롯 리허설</title><link rel="stylesheet" href="panel.css"></head>
 <body><main>
 <p>WORLDWEAVER · 크리에이터 실험실</p><h1>플롯 리허설</h1>
+<p id="draft-status" role="status">입력 저장소를 준비하는 중입니다…</p><button id="save-draft">지금 입력 저장·확인</button><small>입력은 이 확장의 로컬 저장소에 저장됩니다. 저장 확인 후 오른쪽 화면을 닫아주세요. 미적용 원문과 실행 결과는 저장하지 않습니다.</small>
+<p><a href="diagnostics.html">VN 연결 검증 (읽기 전용)</a></p>
+<button id="send-to-branch">현재 입력으로 선택 비교 시작 →</button><p id="transfer-status" role="status" aria-live="polite">필수 입력을 채운 뒤 누르면 파일 없이 비교 화면으로 전달합니다.</p>
+<p><a href="branch.html">기존 비교 파일·저장 입력 열기 →</a></p>
 <p>자기 플롯의 설정으로 가상 플레이어와 인물들의 전개를 여러 번 시험하고, 같은 입력을 파일로 저장해 다시 실행합니다.</p>
 <button id="capture">현재 제타 프롬프트 가져오기</button>
+<h2>VN 세계관 가져오기 <small>연동 버전 0.3.18</small></h2>
+<p>검증한 세계관만 가져옵니다. 먼저 VN 연결 검증에서 제타·labs 읽기 권한을 허용하세요.</p>
+<button id="capture-vn">현재 VN 세계관 읽기</button>
+<p id="vn-status" role="status">원문을 읽은 뒤 확인하고 적용하세요. 제목·캐릭터·시작 상황은 자동으로 바뀌지 않습니다.</p>
+<section id="vn-review" hidden><h3>가져온 세계관 확인</h3><p id="vn-source"></p>
+<label for="vn-preview">실제 읽은 원문</label><textarea id="vn-preview" rows="5" readonly></textarea>
+<p>‘적용’을 누르면 아래 세계관만 이 원문으로 바뀝니다. 다른 입력은 유지됩니다. 서로 다른 플롯의 내용을 함께 쓰지 않는지 확인하세요.</p>
+<button id="apply-vn" disabled>확인한 세계관 적용</button></section>
+
+<h2>VN 제목 가져오기</h2>
+<p>제타의 ‘소개’ 탭을 연 뒤 읽어주세요. 제목만 적용하며 세계관과 다른 입력은 유지합니다.</p>
+<button id="capture-vn-title">현재 VN 제목 읽기</button><p id="vn-title-status" role="status">소개 탭의 실제 제목을 확인한 뒤 적용하세요.</p>
+<section id="vn-title-review" hidden><h3>가져온 제목 확인</h3><p id="vn-title-source"></p>
+<label for="vn-title-preview">실제 읽은 제목</label><input id="vn-title-preview" readonly>
+<button id="apply-vn-title" disabled>확인한 제목 적용</button></section>
+<h2>VN 등장인물 한 명 가져오기</h2>
+<p>콘텐츠에서 ‘등장인물’ 편집 창을 열어두세요. 열린 창의 텍스트만 읽으며 제타의 등록 여부는 확인하지 않습니다. 기존 인물은 자동으로 덮어쓰지 않습니다.</p>
+<button id="capture-vn-npc">현재 VN 등장인물 읽기</button><p id="vn-npc-status" role="status">이름과 상세 설명이 필요합니다. 의상·이미지는 가져오지 않습니다.</p>
+<section id="vn-npc-review" hidden><p id="vn-npc-source"></p>
+<label for="vn-npc-name">읽은 이름</label><input id="vn-npc-name" readonly>
+<label for="vn-npc-short">읽은 짧은 설명</label><textarea id="vn-npc-short" readonly></textarea>
+<label for="vn-npc-description">읽은 인물 설명</label><textarea id="vn-npc-description" rows="5" readonly></textarea>
+<button id="apply-vn-npc" disabled>확인한 인물 한 명 추가</button></section>
+<h2>VN 플레이어블 캐릭터 가져오기</h2>
+<p>콘텐츠에서 ‘플레이어블 캐릭터’ 편집 창을 열어두세요. 확인 후 가상 플레이어 역할만 바꾸며 기존 목표와 등장인물은 유지합니다.</p>
+<button id="capture-vn-player">현재 VN 플레이어블 읽기</button><p id="vn-player-status" role="status">일반 등장인물 편집과 구분하며, 이름과 인물 설명이 필요합니다.</p>
+<section id="vn-player-review" hidden><p id="vn-player-source"></p>
+<label for="vn-player-name">읽은 플레이어 이름</label><input id="vn-player-name" readonly>
+<label for="vn-player-short">읽은 짧은 소개</label><textarea id="vn-player-short" readonly></textarea>
+<label for="vn-player-description">읽은 플레이어 설명</label><textarea id="vn-player-description" rows="5" readonly></textarea>
+<button id="apply-vn-player" disabled>확인한 플레이어 역할 적용</button></section>
+<h2>VN 인트로 가져오기 · 여러 턴</h2>
+<p>제타 ‘인트로’ 탭에서 ‘턴 편집’을 눌러 편집 창을 열어주세요. 내레이터 대화형 여러 턴을 순서대로 가져옵니다. 빈 턴은 미리보기에 표시하고 적용에서 제외합니다. 다른 화자·연출형은 아직 지원하지 않으며 부분 추출하지 않습니다.</p>
+<button id="capture-vn-intro">현재 VN 인트로 읽기</button><p id="vn-intro-status" role="status" aria-live="polite">읽기 → 원문 확인 → 시작 상황에 적용 순서입니다.</p>
+<section id="vn-intro-review" hidden><p id="vn-intro-source"></p><label for="vn-intro-preview">읽은 인트로 전체 원문·빈 턴</label><textarea id="vn-intro-preview" rows="3" readonly></textarea>
+<p>아래 ‘시작 상황·에피소드’를 빈 턴을 제외한 원문으로 교체합니다. 여러 문장은 턴 번호·화자와 함께 순서대로 적용합니다. 세계관·캐릭터·플레이어 설정은 유지합니다.</p><button id="apply-vn-intro" disabled>확인한 인트로를 시작 상황에 적용</button></section>
 <p id="capture-status" role="status">제타 편집기의 프롬프트 탭을 열어주세요. 고급 설정을 펼치면 내레이터도 가져옵니다.</p>
 <label for="input-file">저장한 테스트 입력 불러오기</label><input id="input-file" type="file" accept=".json,application/json">
 <label for="title">플롯 제목</label><input id="title" maxlength="200">
@@ -14,8 +54,8 @@
 <small>현재 실행기는 인물별 역할극입니다. 내레이터 설정은 파일에 보관하며 생성에는 적용하지 않습니다.</small>
 <h2>주요 캐릭터</h2><div id="characters"></div><button id="add-character">캐릭터 추가</button>
 <label for="opening">시작 상황·에피소드</label><textarea id="opening" rows="3" maxlength="6000"></textarea>
-<small>에피소드·설정집·스타일·플러그인은 자동 수집하지 않습니다. 시작 상황을 직접 확인해 입력하세요.</small>
-<label for="player-role">가상 플레이어의 역할</label><input id="player-role" value="이 세계에 처음 들어온 방문자" maxlength="2000">
+<small>내레이터 대화형 여러 턴은 위 인트로 가져오기로 적용할 수 있습니다. 다른 화자·연출형·설정집·스타일·플러그인은 직접 확인해 입력하세요.</small>
+<label for="player-role">가상 플레이어의 역할</label><textarea id="player-role" rows="3" maxlength="2000">이 세계에 처음 들어온 방문자</textarea>
 <label for="player-goal">가상 플레이어의 목표</label><input id="player-goal" placeholder="이야기에서 무엇을 하려 하나요?" maxlength="2000">
 <label for="style">플레이어 성향</label><select id="style"><option value="cooperative">협력하며 대화하기</option><option value="skeptical">의심하고 질문하기</option></select>
 <label for="runs">반복 테스트 횟수</label><input id="runs" type="number" value="2" min="1" max="3">
@@ -23,11 +63,13 @@
 <small>한 라운드는 플레이어와 각 캐릭터가 한 번씩 행동합니다. 반복마다 같은 초기 입력에서 새로 시작합니다.</small>
 <label for="seed">첫 실행 시드</label><input id="seed" type="number" value="7" min="1" max="2147483000">
 <label for="provider">실행 모드</label><select id="provider"><option value="ollama">로컬 AI · Ollama</option><option value="mock">연결 점검 · Mock (이야기 생성 없음)</option></select>
-<label for="model">설치된 로컬 모델 이름</label><input id="model" value="qwen3:4b" maxlength="100">
+<label for="model">설치된 로컬 모델 이름</label><input id="model" value="qwen3:8b" maxlength="100">
+<small>현재 도서관 예제에서는 8b가 4b보다 인물과 선택을 안정적으로 반영했습니다. 설치된 모델만 사용하세요. 기존 파일의 모델 설정은 자동으로 바꾸지 않습니다.</small>
 <aside>로컬 AI 모드는 확인한 설정을 이 컴퓨터의 Ollama(127.0.0.1:11434)에 전송합니다. 제타의 실제 모델과 결과는 다를 수 있습니다. 기록된 행동은 AI 역할극이며 물리적 성공을 판정한 결과가 아닙니다.</aside>
-<button id="export-input">엔진 실행 입력 저장</button><button id="run-batch">반복 테스트 시작</button><button id="cancel" disabled>중단</button>
+<p>실행 입력 저장에는 제목·세계관·캐릭터 이름과 설명·시작 상황·플레이어 역할과 목표가 필요합니다. 시작 상황은 위 인트로 미리보기에서 확인 후 적용하거나 직접 입력하세요.</p>
+<button id="export-input">엔진 실행 입력 저장</button><p id="export-input-status" role="status" aria-live="polite">필수 입력을 확인한 뒤 JSON 파일로 저장하세요.</p><button id="run-batch">반복 테스트 시작</button><button id="cancel" disabled>중단</button>
 <p id="run-status" role="status" aria-live="polite">실행 전입니다.</p>
 <button id="export-batch" disabled>전체 테스트 결과 저장</button>
 <div id="results"></div>
 <details><summary>엔진에서 다시 실행하기</summary><p>프로젝트의 Node 실행기에서 저장한 입력 JSON을 읽어 같은 서사 실행기로 돌릴 수 있습니다. 기존 자원 엔진과 Unreal replay 파일과는 별도 형식입니다.</p><code>node scripts/run-story.cjs input.json output.json</code></details>
-</main><script src="creator-capture.js"></script><script src="story-engine.js"></script><script src="creator.js"></script></body></html>
+</main><script src="creator-health.js"></script><script src="creator-capture.js"></script><script src="vn-world-capture.js"></script><script src="story-engine.js"></script><script src="vn-npc-capture.js"></script><script src="creator-draft.js"></script><script src="creator.js"></script><script src="vn-npc-ui.js"></script><script src="vn-player-ui.js"></script><script src="vn-intro-capture.js"></script><script src="vn-intro-ui.js"></script><script src="creator-transfer.js"></script></body></html>
