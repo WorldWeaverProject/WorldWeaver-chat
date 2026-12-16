@@ -180,11 +180,16 @@ el('start').addEventListener('click',async()=>{
   const disabled=controls.map(control=>control.disabled); controls.forEach(control=>{control.disabled=true;}); el('stop').disabled=false;
   el('status').textContent='실행 중…';
   try{
-    const next=await WWBranch.run(request,{signal:controller.signal,onProgress:p=>{el('status').textContent=`선택 ${p.choiceId.toUpperCase()} · ${p.run}회 · ${p.calls}/${p.total}행동 기록`;}});
-    result=next; globalThis.WWOnBranchResult?.(result); render(); el('status').textContent=`${result.status} · ${request.story.provider.kind} · 결과는 가능한 전개 표본입니다.`;
+    const next=await WWBranch.run(request,{signal:controller.signal,onProgress:p=>{el('status').textContent=`선택 ${p.choiceId.toUpperCase()} · ${p.run}회 · ${p.calls}/${p.total}행동 기록 · 큐 ${queueText}`;},
+      onQueue:q=>{queueText=queueSummary(q);}});
+    result=next; globalThis.WWOnBranchResult?.(result); render(); el('status').textContent=`${result.status} · ${request.story.provider.kind} · ${queueSummary(result.queue)} · 결과는 가능한 전개 표본입니다.`;
   }catch(error){el('status').textContent=error.message;}
   finally{controls.forEach((control,i)=>{control.disabled=disabled[i];});el('stop').disabled=true;el('save-result').disabled=!result;controller=null;}
 });
 el('stop').addEventListener('click',()=>controller?.abort());
+// E04-T02: 선택별 큐 상태를 사람이 읽는 말로 표시한다. 시작하지 않은 선택은 그 이유와 함께 보여 준다.
+let queueText='';
+function queueSummary(queue=[]){const label={waiting:'대기',running:'진행',complete:'완료',failed:'실패',cancelled:'취소'};
+  return queue.map(q=>`${q.choiceId} ${label[q.status] || q.status}${q.reason ? `(${q.reason})` : ''}`).join(' · ');}
 el('save-input').addEventListener('click',()=>{try{save(input(),'worldweaver-branch-input.json');}catch(error){el('status').textContent=error.message;}});
 el('save-result').addEventListener('click',()=>{if(result)save(result,'worldweaver-branch-result.json');});

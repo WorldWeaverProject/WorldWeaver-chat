@@ -66,9 +66,11 @@ ${identity}` },
         instruction: `지금 ${actor.name || '방문자'}(${actor.id})의 차례다. 상대의 기록을 자기 행동으로 바꾸지 마라. 가장 최근 상대의 말·행동에 답하는 자신의 대사와 다음 행동만 작성한다.` }) }
     ];
   }
-  async function requestJSON(messages, { model, seed, signal, fetchFn = fetch, schema, maxTokens = 512, temperature = GENERATION.temperature }) {
-    const timeout = AbortSignal.timeout(60000);
-    const response = await fetchFn('http://127.0.0.1:11434/api/chat', {
+  async function requestJSON(messages, { model, seed, signal, fetchFn = fetch, schema, maxTokens = 512, temperature = GENERATION.temperature, timeoutMs = 60000 }) {
+    const timeout = AbortSignal.timeout(timeoutMs);
+    let response;
+    // E04-T03: 연결 실패·시간 초과·잘못된 JSON을 구분해 알린다. 어떤 경우에도 Mock 응답으로 대신하지 않는다.
+    try { response = await fetchFn('http://127.0.0.1:11434/api/chat', {
       method: 'POST', signal: signal ? AbortSignal.any([signal, timeout]) : timeout,
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ model, stream: false, messages,
@@ -76,14 +78,20 @@ ${identity}` },
         ...(/^qwen3(?::|$)/.test(model) ? { think: false } : {}),
         format: schema,
         options: { seed, temperature, num_predict: maxTokens } })
-    });
+    }); } catch (error) {
+      if (signal?.aborted) throw error;
+      if (timeout.aborted || error?.name === 'TimeoutError') throw new Error(`Ollama 응답 시간 초과: ${Math.round(timeoutMs / 1000)}초 안에 답이 없었습니다. 모델이 로드 중이거나 너무 큰지 확인하세요.`);
+      throw new Error(`Ollama 서버에 연결하지 못했습니다 (127.0.0.1:11434). Ollama가 실행 중인지 확인하세요. 원인: ${error?.message || error}`);
+    }
     if (!response.ok) {
       if(response.status===403)throw new Error('Ollama 요청 실패 (403): 브라우저 요청 출처가 거절됐을 수 있습니다. Ollama의 OLLAMA_ORIGINS에 이 확장 주소를 허용하고 서버를 재시작했는지 확인하세요.');
       throw new Error(`Ollama 요청 실패 (${response.status})`);
     }
-    const data = await response.json();
+    let data;
+    try { data = await response.json(); } catch { throw new Error('Ollama 응답 본문이 JSON이 아닙니다.'); }
     if (data.done_reason === 'length') throw new Error('모델 응답이 길이 제한으로 잘렸습니다.');
-    return JSON.parse(data.message?.content || 'null');
+    try { return JSON.parse(data.message?.content || 'null'); }
+    catch { throw new Error(`모델 응답이 JSON 형식이 아닙니다: ${String(data.message?.content).slice(0, 120)}`); }
   }
   async function ollama(messages, options) {
     return checkTurn(await requestJSON(messages, {...options, schema:{ type:'object', properties:{say:{type:'string'},action:{type:'string'}}, required:['say','action'], additionalProperties:false }}));

@@ -26,17 +26,29 @@ const WWBranch = (() => {
     }
     return input;
   }
-  async function run(raw, {signal, generate, review, onProgress = () => {}} = {}) {
+  // E04-T02: 선택별 순차 큐. 대기→진행→완료/실패/취소를 기록하고, 멈추면 남은 대기 선택은 시작하지 않는다.
+  const QUEUE_STATES = ['waiting','running','complete','failed','cancelled'];
+  async function run(raw, {signal, generate, review, onProgress = () => {}, onQueue = () => {}} = {}) {
     const input = validate(raw);
-    const result = {format:'worldweaver.branch-result', version:'1.0', input, startedAt:new Date().toISOString(), status:'running', branches:[]};
+    const result = {format:'worldweaver.branch-result', version:'1.0', input, startedAt:new Date().toISOString(), status:'running', branches:[],
+      queue:input.choices.map(c => ({choiceId:c.id, status:'waiting'}))};
     const perChoice = input.story.runs * input.story.rounds * (input.story.plot.characters.length + 1);
+    onQueue(clone(result.queue));
     for (const choice of input.choices) {
-      if (signal?.aborted) { result.status = 'cancelled'; break; }
+      const item = result.queue.find(q => q.choiceId === choice.id);
+      if (signal?.aborted || result.status !== 'running') {
+        item.status = 'cancelled'; item.reason = signal?.aborted ? '사용자 중단으로 시작하지 않음' : '앞선 선택이 완료되지 않아 시작하지 않음';
+        if (signal?.aborted && result.status === 'running') result.status = 'cancelled';
+        continue;
+      }
+      item.status = 'running'; onQueue(clone(result.queue));
       const batch = await story.runBatch(input.story, {signal, generate, review, initialChoice:choice.action, playerPrivateIntent:choice.privateIntent || '', eventRules:(input.eventRules || []).filter(r=>r.choiceId === choice.id),
         onProgress:p => onProgress({...p, choiceId:choice.id, calls:result.branches.length * perChoice + p.calls, total:input.choices.length * perChoice})});
       result.branches.push({choiceId:choice.id, batch});
-      if (batch.status !== 'complete') {result.status = batch.status; break;}
+      item.status = batch.status; onQueue(clone(result.queue));
+      if (batch.status !== 'complete') result.status = batch.status;
     }
+    onQueue(clone(result.queue));
     if (result.status === 'running') result.status = 'complete';
     result.completedAt = new Date().toISOString();
     return result;
@@ -79,6 +91,14 @@ const WWBranch = (() => {
       }
     }
     if (raw.status === 'complete' && (raw.branches.length !== input.choices.length || raw.branches.some(b => b.batch.status !== 'complete' || b.batch.runs.length !== input.story.runs || b.batch.runs.some(r => r.status !== 'complete' || r.turns.length !== input.story.rounds * (input.story.plot.characters.length + 1))))) throw new Error('완료 결과 기록이 부족합니다.');
+    if (raw.queue !== undefined) {
+      // 큐 기록이 있는 결과(0.3.22부터)는 선택마다 한 항목, 끝난 상태만 허용하고 실행 기록과 상태가 맞아야 한다. 이전 결과에는 큐가 없다.
+      if (!Array.isArray(raw.queue) || raw.queue.length !== input.choices.length || raw.queue.some((q, i) => q?.choiceId !== input.choices[i].id || !QUEUE_STATES.includes(q.status))) throw new Error('실행 큐 기록이 선택과 일치하지 않습니다.');
+      for (const q of raw.queue) {
+        const b = raw.branches.find(x => x.choiceId === q.choiceId);
+        if (q.status === 'waiting' || q.status === 'running' || (b ? b.batch.status !== q.status : q.status !== 'cancelled')) throw new Error('실행 큐 상태가 실행 기록과 맞지 않습니다.');
+      }
+    }
     validateContinuations(raw, input);
     return clone(raw);
   }
