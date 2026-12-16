@@ -41,10 +41,12 @@ function save(value, filename) {
 }
 function estimate() {
   if (!storyInput) return;
+  if (globalThis.WWProjectEstimate?.()) return;
   const count = el('choice-c').value.trim() ? 3 : 2;
   const slots = count * storyInput.runs * storyInput.rounds * (storyInput.plot.characters.length+1);
   const calls = slots - count * storyInput.runs;
-  el('estimate').textContent=`선택 ${count}개 × ${storyInput.runs}회 × ${storyInput.rounds}라운드 · ${storyInput.provider.kind} / ${storyInput.provider.model || '연결 점검'} · 첫 행동 고정 후 AI 호출 ${calls}회${storyInput.provider.kind === 'mock' ? ' (Mock 실제 호출 0회)' : ''}`;
+  const summaries = el('summaries-enabled')?.checked ? count * storyInput.runs : 0;
+  el('estimate').textContent=`선택 ${count}개 × ${storyInput.runs}회 × ${storyInput.rounds}라운드 · ${storyInput.provider.kind} / ${storyInput.provider.model || '연결 점검'} · 역할극 호출 ${calls}회(첫 행동 고정 제외) · 요약 호출 ${summaries}회${storyInput.provider.kind === 'mock' ? ' (Mock 실제 호출 0회)' : ''}`;
 }
 function showRun(branch, run, targetId) {
   const detail=el('detail'); detail.replaceChildren();
@@ -92,11 +94,12 @@ function continueForm(container, parent) {
 async function runContinuation(parent, action, rounds) {
   if(controller || !result) return;
   controller=new AbortController();
-  const controls=[...document.querySelectorAll('input,textarea,button')].filter(control=>control!==el('stop'));
+  const controls=[...document.querySelectorAll('input,textarea,button,select')].filter(control=>control!==el('stop'));
   const disabled=controls.map(control=>control.disabled); controls.forEach(control=>{control.disabled=true;}); el('stop').disabled=false;
   el('status').textContent='이어보기 실행 중…';
   try{
     result=await WWBranch.continueRun(result,{parent,action,rounds,runs:1},{signal:controller.signal,onProgress:p=>{el('status').textContent=`이어보기 · ${p.calls}/${p.total}행동 기록`;}});
+    globalThis.WWOnBranchResult?.(result);
     const added=result.continuations.at(-1);
     render(); el('status').textContent=`이어보기 ${added.id} · ${added.batch.status} · 부모 기록 ${added.parent.turnCount}턴 뒤에서 진행했습니다.`;
   }catch(error){el('status').textContent=`이어보기 실패: ${error.message}`;}
@@ -140,7 +143,9 @@ function render() {
     el('map').append(section);
   }
 }
-function loadBranchInput(raw){
+function loadBranchInput(raw, {keepProject = false} = {}){
+    // E03: 분기 프로젝트 파일은 시나리오 편집기가 연다. 시나리오 하나를 고르면 그 실행 입력을 keepProject로 다시 불러온다.
+    if(!keepProject && /^worldweaver\.project/.test(raw?.format || '') && globalThis.WWLoadProject) return globalThis.WWLoadProject(raw);
     // 모든 검증을 마친 뒤에만 현재 프로젝트를 바꾼다.
     let nextStory, nextResult=null, choices=[], rules=[];
     if(raw.format==='worldweaver.branch-result') {nextResult=WWBranch.validateResult(raw); nextStory=nextResult.input.story; choices=nextResult.input.choices;rules=nextResult.input.eventRules || [];}
@@ -154,6 +159,7 @@ function loadBranchInput(raw){
     el('start').disabled=false; el('save-input').disabled=false; el('save-result').disabled=!result;el('add-event').disabled=false;
     render(); estimate(); el('status').textContent='불러왔습니다. 선택과 실행 조건을 확인하세요.';
     globalThis.WWClearChoicesReview?.();
+    if(!keepProject) globalThis.WWLeaveProject?.();
 }
 el('file').addEventListener('change',async event=>{
   try {
@@ -170,12 +176,12 @@ el('start').addEventListener('click',async()=>{
   if(controller) return;
   let request; try{request=input();}catch(error){el('status').textContent=error.message;return;}
   controller=new AbortController();
-  const controls=[...document.querySelectorAll('input,textarea,button')].filter(control=>control!==el('stop'));
+  const controls=[...document.querySelectorAll('input,textarea,button,select')].filter(control=>control!==el('stop'));
   const disabled=controls.map(control=>control.disabled); controls.forEach(control=>{control.disabled=true;}); el('stop').disabled=false;
   el('status').textContent='실행 중…';
   try{
     const next=await WWBranch.run(request,{signal:controller.signal,onProgress:p=>{el('status').textContent=`선택 ${p.choiceId.toUpperCase()} · ${p.run}회 · ${p.calls}/${p.total}행동 기록`;}});
-    result=next; render(); el('status').textContent=`${result.status} · ${request.story.provider.kind} · 결과는 가능한 전개 표본입니다.`;
+    result=next; globalThis.WWOnBranchResult?.(result); render(); el('status').textContent=`${result.status} · ${request.story.provider.kind} · 결과는 가능한 전개 표본입니다.`;
   }catch(error){el('status').textContent=error.message;}
   finally{controls.forEach((control,i)=>{control.disabled=disabled[i];});el('stop').disabled=true;el('save-result').disabled=!result;controller=null;}
 });

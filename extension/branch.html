@@ -5,7 +5,21 @@
 <p id="transfer-status" role="status" aria-live="polite">플롯 입력 화면의 ‘현재 입력으로 선택 비교 시작’을 사용하면 파일 없이 가져옵니다.</p>
 <label for="file">입력 또는 저장한 비교 결과</label><input id="file" type="file" accept=".json,application/json">
 <p id="context">입력을 불러오지 않았습니다.</p>
-<h2>VN 선택지 가져오기 <small>연동 버전 0.3.20</small></h2>
+<section id="project-panel" aria-label="시나리오"><h2>시나리오</h2>
+<p id="project-status" role="status" aria-live="polite">단일 입력입니다. 시작 상황이 다른 시나리오를 함께 비교하려면 프로젝트로 변환하세요. 기존 입력 파일은 그대로 열립니다.</p>
+<button id="convert-project" disabled>이 입력을 프로젝트로 변환</button>
+<div id="project-editor" hidden>
+<label for="scenario-select">편집할 시나리오</label><select id="scenario-select"></select>
+<button id="add-scenario" type="button">시나리오 추가</button><button id="delete-scenario" type="button">이 시나리오 삭제</button>
+<label for="scenario-title">시나리오 제목</label><input id="scenario-title" maxlength="200">
+<label for="scenario-opening">시작 상황</label><textarea id="scenario-opening" rows="3" maxlength="6000"></textarea>
+<label for="scenario-role">플레이어 역할</label><textarea id="scenario-role" rows="2" maxlength="2000"></textarea>
+<label for="scenario-goal">플레이어 목표</label><textarea id="scenario-goal" rows="2" maxlength="2000"></textarea>
+<p>세계관·등장인물·반복 수·라운드·모델은 모든 시나리오가 공유합니다. 선택 A·B·C와 승인 사건은 시나리오마다 따로 저장됩니다. 선택은 2~3개이며, C를 비우면 C 선택이 빠집니다.</p>
+<fieldset id="scenario-targets"><legend>실행할 시나리오 (기본은 편집 중인 시나리오 하나)</legend></fieldset>
+<button id="run-project" type="button">고른 시나리오 실행</button><button id="save-project" type="button">프로젝트 저장</button><button id="save-project-result" type="button" disabled>프로젝트 결과 저장</button>
+</div></section>
+<h2>VN 선택지 가져오기 <small>연동 버전 0.3.21</small></h2>
 <p>실행 입력을 먼저 불러온 뒤 제타의 ‘인트로’ 탭에서 선택지를 모두 펼쳐주세요. 읽기는 입력을 바꾸지 않습니다.</p>
 <button id="capture-vn-choices">현재 VN 선택지 읽기</button><button id="restore-vn-choices">저장한 선택 비교 입력 복원</button>
 <small>복원은 선택지 적용 당시 저장한 실행 입력 전체로 현재 화면을 교체합니다. 이후 수동 수정은 ‘비교 입력 저장’으로 파일에 보관하세요.</small>
@@ -23,6 +37,7 @@
 <h2>작성자가 허용한 사건·결과</h2>
 <p>선택과 라운드에 연결한 사건만 확정됩니다. 선행 사건이 있으면 그 사건 뒤에만 적용됩니다. AI가 판단한 성공이나 실제 제타의 결과가 아니라, 작성자가 정한 시험 조건입니다.</p>
 <div id="event-rules"></div><button id="add-event" disabled>승인 사건 추가</button>
+<label><input type="checkbox" id="summaries-enabled"> 실행이 끝나면 실행마다 장면 요약 1회 (모델 요약 · 확정 상태 아님)</label>
 <p id="estimate">반복 횟수·라운드·모델은 불러온 입력을 사용합니다.</p>
 <small>같은 대사·행동이 그대로 반복되면 해당 응답만 최대 1회 재요청합니다. 예상 호출 수보다 늘 수 있으며, 여전히 반복되면 경고를 표시합니다.</small>
 <p>설정 엄격 모드: 원문 사실·출처가 있는 인용·선택에 근거한 질문과 제안만 채택합니다. 새 증거나 사건의 발견·성공 결과는 만들지 않습니다. 거절되면 한 번 다시 작성하고, 재거절 시 앞선 기록을 보존한 채 중단합니다. 표현과 행동의 자유도는 제한되며 재작성 호출이 늘 수 있습니다.</p>
@@ -32,4 +47,4 @@
 <h2>분기 지도</h2><p>선택 → 반복 실행 → 라운드별 행동 순서입니다. 노드를 누르면 해당 실행의 원문이 열립니다. 완료된 실행은 <b>이 실행 끝에서 이어보기</b>로 다음 선택을 넣어 더 진행할 수 있습니다.</p><nav id="map" aria-label="이야기 분기 지도"></nav>
 <section id="detail" tabindex="-1" aria-label="선택한 실행 원문"></section>
 <details><summary>CLI 재실행</summary><code>node scripts/run-branch.cjs input.json output.json</code></details>
-</main><script src="branch-health.js"></script><script src="story-engine.js"></script><script src="branch-engine.js"></script><script src="branch.js"></script><script src="vn-choices-capture.js"></script><script src="vn-choices-ui.js"></script><script src="branch-transfer.js"></script></body></html>
+</main><script src="branch-health.js"></script><script src="story-engine.js"></script><script src="branch-engine.js"></script><script src="project-engine.js"></script><script src="branch.js"></script><script src="scenario-ui.js"></script><script src="vn-choices-capture.js"></script><script src="vn-choices-ui.js"></script><script src="branch-transfer.js"></script></body></html>
