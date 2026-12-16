@@ -1,0 +1,24 @@
+# 로컬 검토 자료와 임시 파일
+/tmp/
+/output/
+/submission/
+# 로컬 브라우저 캡처에는 개인 탭·북마크가 포함될 수 있음
+/docs/verification/*.png
+
+# 생성된 개인 실행 기록
+*.log
+*.pid
+
+# 자격 증명과 로컬 환경
+.env
+.env.*
+!.env.example
+*.token
+auth/
+
+# 런타임 캐시
+node_modules/
+__pycache__/
+*.pyc
+.DS_Store
+Thumbs.db

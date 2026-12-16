@@ -1,0 +1,347 @@
+{
+  "engineVersion": "2.2.1-proto",
+  "checks": {
+    "baseline": {
+      "day": 1,
+      "events": 3,
+      "scenes": 1,
+      "store": {
+        "food": 12,
+        "o2": 12,
+        "parts": 8
+      },
+      "agents": [
+        {
+          "id": "yunseo",
+          "inv": {
+            "food": 7,
+            "o2": 1,
+            "parts": 0
+          },
+          "health": 100
+        },
+        {
+          "id": "dohyeon",
+          "inv": {
+            "food": 4,
+            "o2": 4,
+            "parts": 2
+          },
+          "health": 100
+        },
+        {
+          "id": "harin",
+          "inv": {
+            "food": 9,
+            "o2": 3,
+            "parts": 0
+          },
+          "health": 100
+        },
+        {
+          "id": "minjae",
+          "inv": {
+            "food": 2,
+            "o2": 7,
+            "parts": 0
+          },
+          "health": 100
+        }
+      ],
+      "eventTypes": [
+        "Abnormal",
+        "Deal",
+        "Scene"
+      ]
+    },
+    "eventFields": [
+      "id",
+      "day",
+      "block",
+      "type",
+      "participants",
+      "place",
+      "desc",
+      "detail"
+    ],
+    "twoAgents": [
+      {
+        "seed": 7,
+        "day": 1,
+        "events": 3,
+        "scenes": 1,
+        "store": {
+          "food": 12,
+          "o2": 12,
+          "parts": 8
+        },
+        "agents": [
+          {
+            "id": "yunseo",
+            "inv": {
+              "food": 7,
+              "o2": 1,
+              "parts": 0
+            },
+            "health": 100
+          },
+          {
+            "id": "harin",
+            "inv": {
+              "food": 6,
+              "o2": 6,
+              "parts": 0
+            },
+            "health": 100
+          }
+        ],
+        "eventTypes": [
+          "Abnormal",
+          "Deal",
+          "Scene"
+        ]
+      },
+      {
+        "seed": 8,
+        "day": 1,
+        "events": 2,
+        "scenes": 1,
+        "store": {
+          "food": 12,
+          "o2": 12,
+          "parts": 8
+        },
+        "agents": [
+          {
+            "id": "yunseo",
+            "inv": {
+              "food": 7,
+              "o2": 6,
+              "parts": 0
+            },
+            "health": 100
+          },
+          {
+            "id": "harin",
+            "inv": {
+              "food": 6,
+              "o2": 6,
+              "parts": 0
+            },
+            "health": 100
+          }
+        ],
+        "eventTypes": [
+          "Deal",
+          "Scene"
+        ]
+      },
+      {
+        "seed": 9,
+        "day": 1,
+        "events": 2,
+        "scenes": 1,
+        "store": {
+          "food": 12,
+          "o2": 12,
+          "parts": 8
+        },
+        "agents": [
+          {
+            "id": "yunseo",
+            "inv": {
+              "food": 7,
+              "o2": 6,
+              "parts": 0
+            },
+            "health": 100
+          },
+          {
+            "id": "harin",
+            "inv": {
+              "food": 6,
+              "o2": 6,
+              "parts": 0
+            },
+            "health": 100
+          }
+        ],
+        "eventTypes": [
+          "Deal",
+          "Scene"
+        ]
+      }
+    ],
+    "controlledInitialAllocation": [
+      {
+        "mode": "초기 상태에서 비축",
+        "day": 1,
+        "events": 2,
+        "scenes": 0,
+        "store": {
+          "food": 2,
+          "o2": 0,
+          "parts": 0
+        },
+        "agents": [
+          {
+            "id": "yunseo",
+            "inv": {
+              "food": 0,
+              "o2": 0,
+              "parts": 0
+            },
+            "health": 85
+          },
+          {
+            "id": "harin",
+            "inv": {
+              "food": 0,
+              "o2": 0,
+              "parts": 0
+            },
+            "health": 85
+          }
+        ],
+        "eventTypes": [
+          "Endure",
+          "Endure"
+        ]
+      },
+      {
+        "mode": "초기 상태에서 배급",
+        "day": 1,
+        "events": 0,
+        "scenes": 0,
+        "store": {
+          "food": 0,
+          "o2": 0,
+          "parts": 0
+        },
+        "agents": [
+          {
+            "id": "yunseo",
+            "inv": {
+              "food": 0,
+              "o2": 0,
+              "parts": 0
+            },
+            "health": 100
+          },
+          {
+            "id": "harin",
+            "inv": {
+              "food": 0,
+              "o2": 0,
+              "parts": 0
+            },
+            "health": 100
+          }
+        ],
+        "eventTypes": []
+      }
+    ],
+    "missingProviderFunction": {
+      "sameEventsAsMock": true,
+      "recordedProvider": "ollama"
+    },
+    "rollback": {
+      "attempts": 2,
+      "restoredWholeState": true,
+      "resumedEventsMatchBaseline": true
+    },
+    "invalidProviderObject": {
+      "fails": 0,
+      "calls": 10,
+      "events": [
+        {
+          "id": "E0001",
+          "day": 1,
+          "block": "아침",
+          "type": "Abnormal",
+          "participants": [
+            "yunseo"
+          ],
+          "place": null,
+          "desc": "윤서가 마음이 흔들렸지만 평소대로 일하러 갔다.",
+          "detail": ""
+        },
+        {
+          "id": "E0002",
+          "day": 1,
+          "block": "아침",
+          "type": "Abnormal",
+          "participants": [
+            "dohyeon"
+          ],
+          "place": null,
+          "desc": "도현이 마음이 흔들렸지만 평소대로 일하러 갔다.",
+          "detail": ""
+        },
+        {
+          "id": "E0003",
+          "day": 1,
+          "block": "저녁",
+          "type": "Scene",
+          "participants": [
+            "yunseo",
+            "harin"
+          ],
+          "place": "mess",
+          "desc": "윤서 → 하린: 이야기만 나눴다",
+          "detail": "윤서(속마음: -) / 하린(속마음: -) / 윤서(속마음: -) / 하린(속마음: -)",
+          "scene": "S001",
+          "outcome": "talk",
+          "kind": "evening"
+        },
+        {
+          "id": "E0004",
+          "day": 1,
+          "block": "저녁",
+          "type": "Scene",
+          "participants": [
+            "harin",
+            "minjae"
+          ],
+          "place": "mess",
+          "desc": "하린 → 민재: 이야기만 나눴다",
+          "detail": "하린(속마음: -) / 민재(속마음: -) / 하린(속마음: -) / 민재(속마음: -)",
+          "scene": "S002",
+          "outcome": "talk",
+          "kind": "evening"
+        }
+      ]
+    },
+    "internalRationProbe": {
+      "ledger": [
+        {
+          "day": 1,
+          "from": "yunseo",
+          "to": "store",
+          "res": "food",
+          "n": 1,
+          "why": "ration-in"
+        },
+        {
+          "day": 1,
+          "from": "yunseo",
+          "to": "store",
+          "res": "o2",
+          "n": 3,
+          "why": "ration-in"
+        },
+        {
+          "day": 1,
+          "from": "harin",
+          "to": "store",
+          "res": "food",
+          "n": 3,
+          "why": "ration-in"
+        }
+      ],
+      "eventTypes": [],
+      "replayIncludesLedger": false,
+      "sceneCount": 0
+    }
+  }
+}

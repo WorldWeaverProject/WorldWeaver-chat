@@ -1,0 +1,173 @@
+{
+  "format": "worldweaver.story-batch",
+  "version": "1.0",
+  "engineVersion": "0.1.0",
+  "input": {
+    "format": "worldweaver.story-input",
+    "version": "1.0",
+    "plot": {
+      "title": "도서관 연결 점검",
+      "premise": "폐관 전 방문자와 사서가 잃어버린 책을 찾는다.",
+      "narrator": "",
+      "opening": "닫힌 서가 앞에서 마지막 한 권이 사라졌다는 것을 알게 됐다.",
+      "characters": [
+        {
+          "id": "librarian",
+          "name": "사서",
+          "description": "도서관을 아끼며 책을 반드시 찾고 싶어 한다."
+        }
+      ]
+    },
+    "player": {
+      "role": "도서관 방문자",
+      "goal": "사서와 함께 책을 찾는다",
+      "style": "skeptical"
+    },
+    "runs": 2,
+    "rounds": 3,
+    "seed": 7,
+    "provider": {
+      "kind": "mock",
+      "model": ""
+    }
+  },
+  "startedAt": "2026-12-15T12:55:42.798Z",
+  "status": "complete",
+  "runs": [
+    {
+      "id": "run_1",
+      "seed": 7,
+      "status": "complete",
+      "turns": [
+        {
+          "id": "r1_t1",
+          "round": 1,
+          "actorId": "player",
+          "name": "플레이어",
+          "say": "[연결 점검] 플레이어의 1라운드",
+          "action": "모델 생성 없이 순서와 기록만 확인한다.",
+          "kind": "generated-roleplay",
+          "physicalOutcomeVerified": false
+        },
+        {
+          "id": "r1_t2",
+          "round": 1,
+          "actorId": "librarian",
+          "name": "사서",
+          "say": "[연결 점검] 사서의 1라운드",
+          "action": "모델 생성 없이 순서와 기록만 확인한다.",
+          "kind": "generated-roleplay",
+          "physicalOutcomeVerified": false
+        },
+        {
+          "id": "r1_t3",
+          "round": 2,
+          "actorId": "player",
+          "name": "플레이어",
+          "say": "[연결 점검] 플레이어의 2라운드",
+          "action": "모델 생성 없이 순서와 기록만 확인한다.",
+          "kind": "generated-roleplay",
+          "physicalOutcomeVerified": false
+        },
+        {
+          "id": "r1_t4",
+          "round": 2,
+          "actorId": "librarian",
+          "name": "사서",
+          "say": "[연결 점검] 사서의 2라운드",
+          "action": "모델 생성 없이 순서와 기록만 확인한다.",
+          "kind": "generated-roleplay",
+          "physicalOutcomeVerified": false
+        },
+        {
+          "id": "r1_t5",
+          "round": 3,
+          "actorId": "player",
+          "name": "플레이어",
+          "say": "[연결 점검] 플레이어의 3라운드",
+          "action": "모델 생성 없이 순서와 기록만 확인한다.",
+          "kind": "generated-roleplay",
+          "physicalOutcomeVerified": false
+        },
+        {
+          "id": "r1_t6",
+          "round": 3,
+          "actorId": "librarian",
+          "name": "사서",
+          "say": "[연결 점검] 사서의 3라운드",
+          "action": "모델 생성 없이 순서와 기록만 확인한다.",
+          "kind": "generated-roleplay",
+          "physicalOutcomeVerified": false
+        }
+      ]
+    },
+    {
+      "id": "run_2",
+      "seed": 8,
+      "status": "complete",
+      "turns": [
+        {
+          "id": "r2_t1",
+          "round": 1,
+          "actorId": "player",
+          "name": "플레이어",
+          "say": "[연결 점검] 플레이어의 1라운드",
+          "action": "모델 생성 없이 순서와 기록만 확인한다.",
+          "kind": "generated-roleplay",
+          "physicalOutcomeVerified": false
+        },
+        {
+          "id": "r2_t2",
+          "round": 1,
+          "actorId": "librarian",
+          "name": "사서",
+          "say": "[연결 점검] 사서의 1라운드",
+          "action": "모델 생성 없이 순서와 기록만 확인한다.",
+          "kind": "generated-roleplay",
+          "physicalOutcomeVerified": false
+        },
+        {
+          "id": "r2_t3",
+          "round": 2,
+          "actorId": "player",
+          "name": "플레이어",
+          "say": "[연결 점검] 플레이어의 2라운드",
+          "action": "모델 생성 없이 순서와 기록만 확인한다.",
+          "kind": "generated-roleplay",
+          "physicalOutcomeVerified": false
+        },
+        {
+          "id": "r2_t4",
+          "round": 2,
+          "actorId": "librarian",
+          "name": "사서",
+          "say": "[연결 점검] 사서의 2라운드",
+          "action": "모델 생성 없이 순서와 기록만 확인한다.",
+          "kind": "generated-roleplay",
+          "physicalOutcomeVerified": false
+        },
+        {
+          "id": "r2_t5",
+          "round": 3,
+          "actorId": "player",
+          "name": "플레이어",
+          "say": "[연결 점검] 플레이어의 3라운드",
+          "action": "모델 생성 없이 순서와 기록만 확인한다.",
+          "kind": "generated-roleplay",
+          "physicalOutcomeVerified": false
+        },
+        {
+          "id": "r2_t6",
+          "round": 3,
+          "actorId": "librarian",
+          "name": "사서",
+          "say": "[연결 점검] 사서의 3라운드",
+          "action": "모델 생성 없이 순서와 기록만 확인한다.",
+          "kind": "generated-roleplay",
+          "physicalOutcomeVerified": false
+        }
+      ]
+    }
+  ],
+  "completedAt": "2026-12-15T12:55:42.803Z"
+}

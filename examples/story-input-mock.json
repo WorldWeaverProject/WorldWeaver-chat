@@ -1,0 +1,16 @@
+{
+  "format": "worldweaver.story-input",
+  "version": "1.0",
+  "plot": {
+    "title": "도서관 연결 점검",
+    "premise": "폐관 전 방문자와 사서가 잃어버린 책을 찾는다.",
+    "narrator": "",
+    "opening": "닫힌 서가 앞에서 마지막 한 권이 사라졌다는 것을 알게 됐다.",
+    "characters": [{ "id": "librarian", "name": "사서", "description": "도서관을 아끼며 책을 반드시 찾고 싶어 한다." }]
+  },
+  "player": { "role": "도서관 방문자", "goal": "사서와 함께 책을 찾는다", "style": "skeptical" },
+  "runs": 2,
+  "rounds": 3,
+  "seed": 7,
+  "provider": { "kind": "mock", "model": "" }
+}

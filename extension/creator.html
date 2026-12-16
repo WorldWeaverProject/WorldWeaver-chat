@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>WorldWeaver · 플롯 리허설</title><link rel="stylesheet" href="panel.css"></head>
+<body><main>
+<p>WORLDWEAVER · 크리에이터 실험실</p><h1>플롯 리허설</h1>
+<p>자기 플롯의 설정으로 가상 플레이어와 인물들의 전개를 여러 번 시험하고, 같은 입력을 파일로 저장해 다시 실행합니다.</p>
+<button id="capture">현재 제타 프롬프트 가져오기</button>
+<p id="capture-status" role="status">제타 편집기의 프롬프트 탭을 열어주세요. 고급 설정을 펼치면 내레이터도 가져옵니다.</p>
+<label for="input-file">저장한 테스트 입력 불러오기</label><input id="input-file" type="file" accept=".json,application/json">
+<label for="title">플롯 제목</label><input id="title" maxlength="200">
+<label for="premise">공개 세계관·상황</label><textarea id="premise" rows="5" maxlength="12000"></textarea>
+<p>모든 참여자가 알 수 있는 내용만 넣어주세요. 비밀은 해당 인물 설명에 넣습니다.</p>
+<label for="narrator">내레이터 원문 (보관용)</label><textarea id="narrator" rows="2" maxlength="4000"></textarea>
+<small>현재 실행기는 인물별 역할극입니다. 내레이터 설정은 파일에 보관하며 생성에는 적용하지 않습니다.</small>
+<h2>주요 캐릭터</h2><div id="characters"></div><button id="add-character">캐릭터 추가</button>
+<label for="opening">시작 상황·에피소드</label><textarea id="opening" rows="3" maxlength="6000"></textarea>
+<small>에피소드·설정집·스타일·플러그인은 자동 수집하지 않습니다. 시작 상황을 직접 확인해 입력하세요.</small>
+<label for="player-role">가상 플레이어의 역할</label><input id="player-role" value="이 세계에 처음 들어온 방문자" maxlength="2000">
+<label for="player-goal">가상 플레이어의 목표</label><input id="player-goal" placeholder="이야기에서 무엇을 하려 하나요?" maxlength="2000">
+<label for="style">플레이어 성향</label><select id="style"><option value="cooperative">협력하며 대화하기</option><option value="skeptical">의심하고 질문하기</option></select>
+<label for="runs">반복 테스트 횟수</label><input id="runs" type="number" value="2" min="1" max="3">
+<label for="rounds">한 테스트의 라운드 수</label><input id="rounds" type="number" value="3" min="1" max="8">
+<small>한 라운드는 플레이어와 각 캐릭터가 한 번씩 행동합니다. 반복마다 같은 초기 입력에서 새로 시작합니다.</small>
+<label for="seed">첫 실행 시드</label><input id="seed" type="number" value="7" min="1" max="2147483000">
+<label for="provider">실행 모드</label><select id="provider"><option value="ollama">로컬 AI · Ollama</option><option value="mock">연결 점검 · Mock (이야기 생성 없음)</option></select>
+<label for="model">설치된 로컬 모델 이름</label><input id="model" value="qwen3:4b" maxlength="100">
+<aside>로컬 AI 모드는 확인한 설정을 이 컴퓨터의 Ollama(127.0.0.1:11434)에 전송합니다. 제타의 실제 모델과 결과는 다를 수 있습니다. 기록된 행동은 AI 역할극이며 물리적 성공을 판정한 결과가 아닙니다.</aside>
+<button id="export-input">엔진 실행 입력 저장</button><button id="run-batch">반복 테스트 시작</button><button id="cancel" disabled>중단</button>
+<p id="run-status" role="status" aria-live="polite">실행 전입니다.</p>
+<button id="export-batch" disabled>전체 테스트 결과 저장</button>
+<div id="results"></div>
+<details><summary>엔진에서 다시 실행하기</summary><p>프로젝트의 Node 실행기에서 저장한 입력 JSON을 읽어 같은 서사 실행기로 돌릴 수 있습니다. 기존 자원 엔진과 Unreal replay 파일과는 별도 형식입니다.</p><code>node scripts/run-story.cjs input.json output.json</code></details>
+</main><script src="creator-capture.js"></script><script src="story-engine.js"></script><script src="creator.js"></script></body></html>

@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>내가 떠난 뒤, 하루</title>
+  <link rel="stylesheet" href="panel.css">
+</head>
+<body>
+  <main>
+    <p>WORLDWEAVER · 초기 프로토타입</p>
+    <h1>내가 떠난 뒤, 하루</h1>
+    <p>보급이 멈춘 아크. 윤서와 하린에게 식량이 없고, 창고에는 두 개가 남았습니다. 창고 관리 권한을 맡은 당신은 어떻게 할까요?</p>
+    <aside>시험용 Mock · 실제 AI와 제타 대화는 연결되지 않았습니다. 배급·비축 선택은 엔진의 재고와 하루 진행에 반영됩니다. 인물은 비축한 물자를 꺼내거나 거래할 수도 있습니다.</aside>
+    <label for="choice">떠나기 전 결정</label>
+    <select id="choice"><option value="distribute">두 사람에게 식량 1개씩 배급</option><option value="reserve">식량 2개를 창고에 비축</option></select>
+    <label for="seed">같은 조건으로 비교할 시드</label>
+    <input id="seed" type="number" min="1" max="4294967295" value="7">
+    <button id="run">선택한 뒤 하루 진행</button>
+    <p id="status" role="status" aria-live="polite">실행 준비</p>
+    <section id="replay" hidden aria-label="하루 리플레이">
+      <p id="position" role="status" aria-live="polite"></p>
+      <h2 id="scene-title"></h2>
+      <p id="scene-text"></p>
+      <ul id="scene-lines"></ul>
+      <small id="reference"></small>
+      <nav aria-label="장면 이동">
+        <button id="previous" disabled>이전 장면</button>
+        <button id="next" disabled>다음 장면</button>
+        <button id="restart" disabled>처음부터 보기</button>
+      </nav>
+    </section>
+    <details><summary>전체 사건 기록</summary><ol id="events"></ol></details>
+    <pre id="summary"></pre>
+    <button id="copy" disabled>결과 복사</button>
+    <button id="download" disabled>실행 기록 JSON 저장</button>
+  </main>
+  <script src="vendor/engine.js"></script>
+  <script src="simulation.js"></script>
+  <script src="replay.js"></script>
+  <script src="panel.js"></script>
+</body>
+</html>

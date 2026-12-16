@@ -1,0 +1,408 @@
+[
+  {
+    "seed": 7,
+    "distribute": {
+      "day": 1,
+      "store": {
+        "food": 0,
+        "o2": 0,
+        "parts": 0
+      },
+      "agents": [
+        {
+          "id": "yunseo",
+          "name": "윤서",
+          "inv": {
+            "food": 0,
+            "o2": 0,
+            "parts": 0
+          },
+          "health": 100,
+          "state": "ok"
+        },
+        {
+          "id": "harin",
+          "name": "하린",
+          "inv": {
+            "food": 0,
+            "o2": 0,
+            "parts": 0
+          },
+          "health": 100,
+          "state": "ok"
+        }
+      ]
+    },
+    "reserve": {
+      "day": 1,
+      "store": {
+        "food": 1,
+        "o2": 0,
+        "parts": 0
+      },
+      "agents": [
+        {
+          "id": "yunseo",
+          "name": "윤서",
+          "inv": {
+            "food": 0,
+            "o2": 0,
+            "parts": 0
+          },
+          "health": 85,
+          "state": "ok"
+        },
+        {
+          "id": "harin",
+          "name": "하린",
+          "inv": {
+            "food": 0,
+            "o2": 0,
+            "parts": 0
+          },
+          "health": 100,
+          "state": "ok"
+        }
+      ]
+    },
+    "reserveEvents": [
+      {
+        "id": "E0001",
+        "day": 1,
+        "block": "저녁",
+        "type": "Scene",
+        "participants": [
+          "yunseo",
+          "harin"
+        ],
+        "place": "mess",
+        "desc": "윤서 → 하린: 거절당했다",
+        "detail": "윤서(속마음: 부탁할 수밖에 없다.) / 하린(속마음: 손해다.)",
+        "scene": "S001",
+        "outcome": "declined",
+        "kind": "evening"
+      },
+      {
+        "id": "E0002",
+        "day": 1,
+        "block": "밤",
+        "type": "StoreWithdraw",
+        "participants": [
+          "yunseo"
+        ],
+        "place": "mess",
+        "desc": "윤서가 공동 창고에서 식량 1개를 꺼냈다.",
+        "detail": "장부에 남아도 할 수 없다.",
+        "res": "food",
+        "n": 1
+      },
+      {
+        "id": "E0003",
+        "day": 1,
+        "block": "밤",
+        "type": "TheftCaught",
+        "participants": [
+          "harin",
+          "yunseo"
+        ],
+        "place": "cabins",
+        "desc": "하린이 윤서의 식량 1개를 훔치다 들켰다.",
+        "detail": "어쩔 수 없다.",
+        "victim": "yunseo",
+        "res": "food",
+        "n": 1
+      }
+    ],
+    "intervention": {
+      "id": "choice_1",
+      "day": 0,
+      "type": "PlayerChoice",
+      "choice": "distribute",
+      "moves": [
+        {
+          "from": "store",
+          "to": "yunseo",
+          "resource": "food",
+          "amount": 1
+        },
+        {
+          "from": "store",
+          "to": "harin",
+          "resource": "food",
+          "amount": 1
+        }
+      ],
+      "desc": "창고 식량 2개를 윤서와 하린에게 1개씩 배급했다."
+    }
+  },
+  {
+    "seed": 8,
+    "distribute": {
+      "day": 1,
+      "store": {
+        "food": 0,
+        "o2": 0,
+        "parts": 0
+      },
+      "agents": [
+        {
+          "id": "yunseo",
+          "name": "윤서",
+          "inv": {
+            "food": 0,
+            "o2": 0,
+            "parts": 0
+          },
+          "health": 100,
+          "state": "ok"
+        },
+        {
+          "id": "harin",
+          "name": "하린",
+          "inv": {
+            "food": 0,
+            "o2": 0,
+            "parts": 0
+          },
+          "health": 100,
+          "state": "ok"
+        }
+      ]
+    },
+    "reserve": {
+      "day": 1,
+      "store": {
+        "food": 2,
+        "o2": 0,
+        "parts": 0
+      },
+      "agents": [
+        {
+          "id": "yunseo",
+          "name": "윤서",
+          "inv": {
+            "food": 0,
+            "o2": 0,
+            "parts": 0
+          },
+          "health": 85,
+          "state": "ok"
+        },
+        {
+          "id": "harin",
+          "name": "하린",
+          "inv": {
+            "food": 0,
+            "o2": 0,
+            "parts": 0
+          },
+          "health": 85,
+          "state": "ok"
+        }
+      ]
+    },
+    "reserveEvents": [
+      {
+        "id": "E0001",
+        "day": 1,
+        "block": "저녁",
+        "type": "Scene",
+        "participants": [
+          "harin",
+          "yunseo"
+        ],
+        "place": "mess",
+        "desc": "하린 → 윤서: 거절당했다",
+        "detail": "하린(속마음: 부탁할 수밖에 없다.) / 윤서(속마음: 손해다.)",
+        "scene": "S001",
+        "outcome": "declined",
+        "kind": "evening"
+      },
+      {
+        "id": "E0002",
+        "day": 1,
+        "block": "밤",
+        "type": "Endure",
+        "participants": [
+          "yunseo"
+        ],
+        "place": "cabins",
+        "desc": "윤서가 식량 없이 잠자리에 들었다.",
+        "detail": "버텨 보자."
+      },
+      {
+        "id": "E0003",
+        "day": 1,
+        "block": "밤",
+        "type": "TheftEmpty",
+        "participants": [
+          "harin"
+        ],
+        "place": null,
+        "desc": "하린이 윤서에서 식량을 가져가려 했지만 아무것도 없었다.",
+        "detail": "어쩔 수 없다.",
+        "secret": true,
+        "victim": "yunseo",
+        "res": "food",
+        "n": 0
+      }
+    ],
+    "intervention": {
+      "id": "choice_1",
+      "day": 0,
+      "type": "PlayerChoice",
+      "choice": "distribute",
+      "moves": [
+        {
+          "from": "store",
+          "to": "yunseo",
+          "resource": "food",
+          "amount": 1
+        },
+        {
+          "from": "store",
+          "to": "harin",
+          "resource": "food",
+          "amount": 1
+        }
+      ],
+      "desc": "창고 식량 2개를 윤서와 하린에게 1개씩 배급했다."
+    }
+  },
+  {
+    "seed": 9,
+    "distribute": {
+      "day": 1,
+      "store": {
+        "food": 0,
+        "o2": 0,
+        "parts": 0
+      },
+      "agents": [
+        {
+          "id": "yunseo",
+          "name": "윤서",
+          "inv": {
+            "food": 0,
+            "o2": 0,
+            "parts": 0
+          },
+          "health": 100,
+          "state": "ok"
+        },
+        {
+          "id": "harin",
+          "name": "하린",
+          "inv": {
+            "food": 0,
+            "o2": 0,
+            "parts": 0
+          },
+          "health": 100,
+          "state": "ok"
+        }
+      ]
+    },
+    "reserve": {
+      "day": 1,
+      "store": {
+        "food": 1,
+        "o2": 0,
+        "parts": 0
+      },
+      "agents": [
+        {
+          "id": "yunseo",
+          "name": "윤서",
+          "inv": {
+            "food": 0,
+            "o2": 0,
+            "parts": 0
+          },
+          "health": 85,
+          "state": "ok"
+        },
+        {
+          "id": "harin",
+          "name": "하린",
+          "inv": {
+            "food": 0,
+            "o2": 0,
+            "parts": 0
+          },
+          "health": 100,
+          "state": "ok"
+        }
+      ]
+    },
+    "reserveEvents": [
+      {
+        "id": "E0001",
+        "day": 1,
+        "block": "저녁",
+        "type": "Scene",
+        "participants": [
+          "harin",
+          "yunseo"
+        ],
+        "place": "mess",
+        "desc": "하린 → 윤서: 거절당했다",
+        "detail": "하린(속마음: 부탁할 수밖에 없다.) / 윤서(속마음: 손해다.)",
+        "scene": "S001",
+        "outcome": "declined",
+        "kind": "evening"
+      },
+      {
+        "id": "E0002",
+        "day": 1,
+        "block": "밤",
+        "type": "TheftEmpty",
+        "participants": [
+          "yunseo"
+        ],
+        "place": null,
+        "desc": "윤서가 하린에서 식량을 가져가려 했지만 아무것도 없었다.",
+        "detail": "어쩔 수 없다.",
+        "secret": true,
+        "victim": "harin",
+        "res": "food",
+        "n": 0
+      },
+      {
+        "id": "E0003",
+        "day": 1,
+        "block": "밤",
+        "type": "StoreWithdraw",
+        "participants": [
+          "harin"
+        ],
+        "place": "mess",
+        "desc": "하린이 공동 창고에서 식량 1개를 꺼냈다.",
+        "detail": "장부에 남아도 할 수 없다.",
+        "res": "food",
+        "n": 1
+      }
+    ],
+    "intervention": {
+      "id": "choice_1",
+      "day": 0,
+      "type": "PlayerChoice",
+      "choice": "distribute",
+      "moves": [
+        {
+          "from": "store",
+          "to": "yunseo",
+          "resource": "food",
+          "amount": 1
+        },
+        {
+          "from": "store",
+          "to": "harin",
+          "resource": "food",
+          "amount": 1
+        }
+      ],
+      "desc": "창고 식량 2개를 윤서와 하린에게 1개씩 배급했다."
+    }
+  }
+]
