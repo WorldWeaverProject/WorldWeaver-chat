@@ -86,6 +86,19 @@ node scripts/run-continue.cjs result-branch.json result-continued.json --choice 
 node scripts/run-story.cjs examples/story-input-mock.json result-story.json
 ```
 
+시나리오가 여럿인 분기 프로젝트([계약](docs/spec/data-contract.md))와 지도 확인:
+
+```powershell
+# 프로젝트에서 고른 시나리오만 실행 (전체는 --all, 예상 호출량만 보려면 --estimate)
+node scripts/run-project.cjs examples/project-two-scenarios.json result-project.json
+
+# 기존 비교 입력을 프로젝트로 명시 변환
+node scripts/run-project.cjs examples/genre-mystery.json project-mystery.json --convert
+
+# 저장한 비교 결과를 지도(대안·연속·이어보기)로 보기. --summarize 새결과.json 은 Ollama로 실행마다 장면 요약
+node scripts/show-map.cjs result-branch.json --status incomplete
+```
+
 장르 예제도 같은 방식으로 실행할 수 있습니다. 모두 직접 작성한 설정입니다.
 
 - `examples/genre-mystery.json` — 추리: 외딴 섬 등대에서 찢긴 일지 한 장을 보여 줄지, 숨길지
