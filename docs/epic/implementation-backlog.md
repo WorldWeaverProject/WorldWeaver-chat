@@ -526,3 +526,12 @@ source: [DES-CHAT-001, SPC-CHAT-001, F01-F08]
 - 체크 재확인: 작업 기록의 근거만으로 완료 조건을 다시 대조. E02-T03(최소 권한으로 실제 labs 프레임 읽기, 중복 프레임 거부)은 0.3.2 진단과 0.3.17 실제 Chrome 전체 흐름에서 세계관·제목·NPC·플레이어·인트로·선택지 실값 읽기가 확인되어 체크. 나머지는 변경 없음. 구현·자동 검사만 끝났거나 실제 검수가 남은 Task는 요약 표 메모에만 기록.
 - 검증: 문서 변경만 수행. 체크 수 10/44를 표와 대조.
 - 다음: E06-T03 실제 Chrome 검수, E10-T04 제출 점검.
+
+### 2026-12-17 · E10-T04 · 제출 저장소 점검
+
+- 저장소 공개 상태: `gh repo view WorldWeaverProject/WorldWeaver-chat --json visibility` → **PRIVATE**. 공개 전환은 사용자가 직접 진행(이 작업에서 변경하지 않음).
+- 링크: README.md와 docs 아래 추적 중인 Markdown 25개(legacy 제외)의 상대 링크를 모두 대조. 없는 파일·Git 추적 밖 파일을 가리키는 링크 0개.
+- 추적 파일: `git ls-files` 107개. output/·tmp/·submission/ 파일 없음. 로컬 절대 경로(C:\Users…)·개인 이메일·토큰·API 키 패턴 검색 결과 없음.
+- 새 clone(cd44e13)을 임시 폴더에 받아 `tests/*.cjs` 29개 모두 통과. README의 CLI 예시 3개(run-branch → run-continue → run-story) 모두 complete로 저장.
+- 판정: 점검 항목은 모두 통과했지만 저장소가 아직 비공개라 E10-T04는 미체크(**public 전환 대기**).
+- 다음: 사용자가 공개로 바꾼 뒤 로그인하지 않은 상태로 저장소·README 링크 접근 확인.
