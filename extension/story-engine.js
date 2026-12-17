@@ -1,8 +1,10 @@
 /* WorldWeaver 서사 테스트 실행기. 기존 자원 엔진·Unreal replay 형식과 별개다. */
 "use strict";
 const WWStory = (() => {
-  const VERSION = '0.4.0';
+  const VERSION = '0.5.0';
   const GENERATION = Object.freeze({ temperature: 0.35, num_predict: 512 });
+  // 자유 대화(dialogue: 'free')는 반복 실행마다 다른 전개가 나오도록 더 높은 온도로 쓰고, 턴마다 모델 검수를 거친다.
+  const FREE_TEMPERATURE = 0.8;
   const SAFE_LINES = Object.freeze(['그 말씀은 이해했어요.', '그 말을 믿어요.', '조금 의심스러워요.', '함께 확인해 볼까요?', '어떻게 확인하면 좋을까요?', '조금 더 설명해 주실래요?', '다른 방법도 생각해 볼까요?', '직접 확인하기 전에는 단정하기 어려워요.', '그 제안에는 동의하기 어려워요.']);
   const SAFE_ACTIONS = Object.freeze(['상대의 답을 기다린다.', '잠시 생각한다.', '고개를 끄덕인다.', '고개를 젓는다.', '상대의 반응을 살핀다.', '확인할 방법을 생각한다.']);
   const clone = value => structuredClone(value);
@@ -23,6 +25,7 @@ const WWStory = (() => {
     text(input.player?.role, '플레이어 역할', 2000); text(input.player?.goal, '목표', 2000);
     if (!['cooperative', 'skeptical'].includes(input.player?.style)) throw new Error('플레이어 성향을 확인하세요.');
     if (!Number.isInteger(input.runs) || input.runs < 1 || input.runs > 3) throw new Error('반복 수는 1~3회입니다.');
+    if (input.dialogue !== undefined && !['bounded', 'free'].includes(input.dialogue)) throw new Error('대화 방식(dialogue)은 bounded 또는 free입니다.');
     if (!Number.isInteger(input.rounds) || input.rounds < 1 || input.rounds > 8) throw new Error('진행은 1~8라운드입니다.');
     if (!Number.isInteger(input.seed) || input.seed < 1 || input.seed > 2147483000) throw new Error('시드를 확인하세요.');
     if (!['mock', 'ollama'].includes(input.provider?.kind)) throw new Error('공급자를 확인하세요.');
@@ -168,8 +171,32 @@ For supported true, issues must be empty and evidence must quote a SHORT EXACT s
     }
     return rules;
   }
+  // 시드별 결정적 순서: 같은 시드는 같은 순서, 다른 시드는 다른 순서. 모델이 앞쪽 후보를 고르는 경향 때문에 반복 실행이 똑같아지는 것을 막는다.
+  function seededShuffle(items, seed) {
+    let s = (seed >>> 0) || 1;
+    const rand = () => { s = (s + 0x6D2B79F5) >>> 0; let x = s; x = Math.imul(x ^ (x >>> 15), x | 1); x ^= x + Math.imul(x ^ (x >>> 7), x | 61); return ((x ^ (x >>> 14)) >>> 0) / 4294967296; };
+    const out = [...items];
+    for (let i = out.length - 1; i > 0; i--) { const j = Math.floor(rand() * (i + 1)); [out[i], out[j]] = [out[j], out[i]]; }
+    return out;
+  }
+  const pairsOf = s => { const x = s.replace(/\s+/g, ''); return new Set([...x].slice(1).map((c, i) => x[i] + c)); };
+  function similar(a, b) { const A = pairsOf(a), B = pairsOf(b); if (A.size < 6 || B.size < 6) return a === b; let n = 0; for (const p of A) if (B.has(p)) n++; return n / Math.min(A.size, B.size) >= 0.7; }
+  const hashText = value => [...String(value)].reduce((h, c) => Math.imul(h ^ c.codePointAt(0), 16777619) >>> 0, 2166136261);
+  // 선택 문장의 대상: '빵 한 봉지를' → '빵 한 봉지', '일지 한 장을' → '일지 한 장'. 수량 단위만 대상으로 잡지 않는다.
+  function choiceObject(anchor) {
+    const counted = /([가-힣A-Za-z0-9]+)\s+(한|두|세|네|다섯|여러|\d+)\s+(장|개|권|봉지|잔|통|병|조각|송이|벌|켤레|마리|명|상자|묶음)(?:을|를)(?=\s|$)/.exec(anchor);
+    if (counted) return `${counted[1]} ${counted[2]} ${counted[3]}`;
+    return (/([가-힣A-Za-z0-9]+)(?:을|를)(?=\s|$)/.exec(anchor) || [])[1];
+  }
+  // 자유 대화의 라운드별 진행 안내: 첫 반응 → 구체화·드러내기 → 입장 정하기.
+  function freeGuide(round, rounds) {
+    const stage = round === 1 ? '첫 반응: 방금 일어난 일에 자기 감정과 함께 구체적으로 반응한다.'
+      : round === rounds ? '마무리: 지금까지 들은 말을 바탕으로 자기 입장을 정하거나, 다음에 할 구체적인 행동을 제안한다.'
+      : '전개: 앞에서 나온 질문을 되풀이하지 말고 더 구체적으로 묻거나, 자기 설정 속 감정·사정을 조금 드러낸다.';
+    return `이번은 ${round}/${rounds}라운드다. ${stage} 자기 성격과 동기가 드러나는 말투로, 다른 인물과 다른 말을 한다. 설정과 기록에 없는 새 사실(물건·사람·장소·과거 사건·숫자)은 만들지 않는다. 감정·의견·질문·제안·시도는 자유롭게 쓴다.`;
+  }
   // 외부 세계의 새 사실은 만들지 않고, 선택에 맞는 질문/제안 단계만 진행한다.
-  function dialogueOptions(input, actor, turns, initialChoice, round) {
+  function dialogueOptions(input, actor, turns, initialChoice, round, seed) {
     const first=turns.find(t=>t.kind==='user-choice'),anchor=initialChoice || first?.action || input.player.goal;
     const mode=/기다|대기|머무|지켜보/.test(anchor)?'wait':/고백|솔직|털어|말한다|옮겼|보여|꺼내/.test(anchor)?'disclose':/거절|떠나|돌아가|싫|그만/.test(anchor)?'decline':/찾|탐색|확인|함께|살펴/.test(anchor)?'explore':'discuss';
     const phase=round===1?'clarify':round===2?'conditions':'proposal';
@@ -208,7 +235,7 @@ For supported true, issues must be empty and evidence must quote a SHORT EXACT s
     // 반응형 선택지: 이번 첫 선택의 대상과 상대의 직전 말을 그대로 인용해 답한다. 선택·기록에 없는 사실은 만들지 않는다.
     const josa=(word,withFinal,withoutFinal)=>{const c=word.charCodeAt(word.length-1)-0xAC00;return word+(c>=0&&c<11172&&c%28?withFinal:withoutFinal);};
     const short=s=>s.length>60?`${s.slice(0,60)}…`:s;
-    const object=(/([가-힣A-Za-z0-9]+)(?:을|를)(?=\s|$)/.exec(anchor)||[])[1];
+    const object=choiceObject(anchor);
     const lastOther=[...turns].reverse().find(t=>t.actorId!==actor.id);
     const ownQuestion=[...turns].reverse().find(t=>t.actorId===actor.id && /[?？]\s*$/.test(t.say||''));
     // 인용 속 인용을 피한다: 인용부호 없는 마지막 문장, 없으면 마지막 인용 뒤의 마지막 구절만 옮긴다.
@@ -219,7 +246,7 @@ For supported true, issues must be empty and evidence must quote a SHORT EXACT s
       return short((tail||s).trim());
     };
     const reactive=[];
-    if(lastOther){
+    if(lastOther && round===1){
       const line=core((lastOther.say||'').trim()),act=(lastOther.action||'').trim();
       if(lastOther.kind==='user-choice' && !line && act){
         reactive.push(object
@@ -245,8 +272,16 @@ For supported true, issues must be empty and evidence must quote a SHORT EXACT s
       ['제 의견을 다시 설명하는 편이 좋을까요?','자신의 의견을 설명할지 묻는다.'],
       ['이 방향을 유지할지 다시 생각할지 정해 볼까요?','대화 방향을 유지할지 질문한다.']
     ].map(([say,action])=>({say,action})));
-    const previous=turns.filter(t=>t.actorId===actor.id),fresh=pairs.filter(p=>!previous.some(t=>t.say===p.say || t.action===p.action));
-    return {mode,phase,anchor,options:[...fresh,...common.filter(p=>!previous.some(t=>t.say===p.say))]};
+    // 같은 실행에서 누가 이미 한 말은 다시 후보로 두지 않는다(두 인물이 같은 문장을 되풀이하던 문제).
+    const said=new Set(turns.map(t=>t.say)),acted=new Set(turns.filter(t=>t.actorId===actor.id).map(t=>t.action));
+    const own=turns.filter(t=>t.actorId===actor.id);
+    let list=[...pairs.filter(p=>!said.has(p.say) && !acted.has(p.action)),...common.filter(p=>!said.has(p.say))];
+    // 긴 실행에서 후보가 바닥나면 자기 발언만 피하는 이전 규칙으로 돌아간다.
+    if(!list.length)list=[...pairs.filter(p=>!own.some(t=>t.say===p.say || t.action===p.action)),...common.filter(p=>!own.some(t=>t.say===p.say))];
+    if(seed===undefined)return {mode,phase,anchor,options:list};
+    // 반응형 후보(첫 라운드)는 앞에 두되 그 안에서, 나머지는 나머지끼리 시드별로 섞는다.
+    const key=(seed ^ hashText(actor.id) ^ Math.imul(round,2654435761))>>>0,lead=list.filter(p=>reactive.includes(p)),rest=list.filter(p=>!reactive.includes(p));
+    return {mode,phase,anchor,options:[...seededShuffle(lead,key),...seededShuffle(rest,key ^ 0x9E3779B9)]};
   }
   async function runBatch(raw, { signal, onProgress = () => {}, generate, review, initialChoice, playerPrivateIntent = '', eventRules = [], history = null, turnPrefix = '' } = {}) {
     const input = validate(raw);
@@ -257,8 +292,11 @@ For supported true, issues must be empty and evidence must quote a SHORT EXACT s
     const rules = validateEvents(eventRules,input.rounds);
     if (initialChoice !== undefined) text(initialChoice, '첫 선택', 1600);
     text(playerPrivateIntent, '플레이어 비공개 의도', 1600, false);
+    const free = input.dialogue === 'free' && input.provider.kind !== 'mock';
     const batch = { format: 'worldweaver.story-batch', version: '1.0', engineVersion: VERSION,
-      input, generation: { ...GENERATION, qwen3Thinking: false, dialoguePolicy: 'grounded-conversation-stages-v1', groundingPolicy: input.provider.kind === 'mock' ? 'mock-no-generation' : generate && !review ? 'injected-test-provider' : review ? 'injected-review-provider' : 'strict-closed-world' }, startedAt: new Date().toISOString(), status: 'running', runs: [] };
+      input, generation: { ...GENERATION, ...(free ? { temperature: FREE_TEMPERATURE } : {}), qwen3Thinking: false,
+        dialoguePolicy: free ? 'free-reviewed-v1' : 'grounded-conversation-stages-v2', optionOrder: 'seeded-shuffle',
+        groundingPolicy: input.provider.kind === 'mock' ? 'mock-no-generation' : generate && !review ? 'injected-test-provider' : review ? 'injected-review-provider' : free ? 'model-review-with-bounded-fallback' : 'strict-closed-world' }, startedAt: new Date().toISOString(), status: 'running', runs: [] };
     const actors = [{ id: 'player', name: '플레이어' }, ...input.plot.characters];
     const total = input.runs * input.rounds * actors.length;
     let calls = 0;
@@ -271,17 +309,19 @@ For supported true, issues must be empty and evidence must quote a SHORT EXACT s
         for (let round = 1; round <= input.rounds; round++) for (const actor of actors) {
           signal?.throwIfAborted();
           const messages = prompt(input, actor, seen(), playerPrivateIntent, seenEvents());
-          const options = { model: input.provider.model, seed: run.seed, signal };
-          const bounded=!generate && !review && input.provider.kind!=='mock';
-          const dialogue=bounded?dialogueOptions(input,actor,seen(),initialChoice,round):null;
-          if(dialogue)messages.push({role:'user',content:`이번 턴의 대화 단계는 ${dialogue.phase}, 첫 선택의 방향은 ${dialogue.mode}다. 대사와 행동은 아래 쌍 중 현재 인물의 성격/목표/상대 말에 가장 맞는 쌍을 정확히 하나 골라 JSON으로 출력하라. 제안은 성공/동의로 확정하지 않는다. 선택지 밖 사실이나 행동은 쓰지 마라. ${JSON.stringify(dialogue.options)}`});
+          const options = { model: input.provider.model, seed: run.seed, signal, ...(free ? { temperature: FREE_TEMPERATURE } : {}) };
+          const bounded=!free && !generate && !review && input.provider.kind!=='mock';
+          const dialogue=bounded || free?dialogueOptions(input,actor,seen(),initialChoice,round,run.seed):null;
+          if(free)messages.push({role:'user',content:freeGuide(round,input.rounds)});
+          if(bounded)messages.push({role:'user',content:`이번 턴의 대화 단계는 ${dialogue.phase}, 첫 선택의 방향은 ${dialogue.mode}다. 대사와 행동은 아래 쌍 중 현재 인물의 성격/목표/상대 말에 가장 맞는 쌍을 정확히 하나 골라 JSON으로 출력하라. 제안은 성공/동의로 확정하지 않는다. 선택지 밖 사실이나 행동은 쓰지 마라. ${JSON.stringify(dialogue.options)}`});
           // Mock 응답은 연결 점검 자료다. 이야기 품질을 시연하는 생성 결과가 아니다.
           const selected = initialChoice !== undefined && round === 1 && actor.id === 'player';
           let answer = selected ? { say: '', action: initialChoice } : input.provider.kind === 'mock'
             ? { say: `[연결 점검] ${actor.name}의 ${round}라운드`, action: '모델 생성 없이 순서와 기록만 확인한다.' }
             : checkTurn(await (generate || ollama)(messages, options));
           let qualityRetry = false;
-          const repeated = value => seen().some(t => bounded ? t.actorId===actor.id && (t.say===value.say || t.action===value.action) : t.say===value.say && t.action===value.action);
+          // 자유 대화는 글자 쌍이 70% 이상 겹치는 대사도 반복으로 본다(실제 측정에서 직전 사람의 말을 거의 그대로 옮긴 경우).
+          const repeated = value => (free && seen().some(t => t.say && similar(t.say, value.say))) || seen().some(t => bounded ? t.actorId===actor.id && (t.say===value.say || t.action===value.action) : t.say===value.say && t.action===value.action);
           if (!selected && input.provider.kind !== 'mock' && repeated(answer)) {
             qualityRetry = true;
             signal?.throwIfAborted();
@@ -293,35 +333,49 @@ For supported true, issues must be empty and evidence must quote a SHORT EXACT s
             const replacement=dialogue.options.find(p=>!repeated(p));
             if(replacement){answer=clone(replacement);dialogueRepair=true;}
           }
-          let grounding;
+          let grounding, fallback=false;
+          const optionGrounding=()=>({supported:true,issues:[],evidence:[{sourceId:run.turns.find(t=>t.kind==='user-choice')?.id || 'world',quote:initialChoice || input.plot.premise}],method:'grounded-dialogue-options'});
           if (!selected && input.provider.kind !== 'mock' && (!generate || review)) {
             const sources = groundingSources(input, actor, seen(), playerPrivateIntent, seenEvents());
+            const modelReview = async candidate => {
+              // 모델 검수는 보장이 아니다. 형식이 깨진 검수 응답은 거절로 처리하고, 연결 오류·중단은 그대로 알린다.
+              // 한국어 역할극에 다른 문자 토큰이 섞이면(실제 측정의 '그家伙', '내저える', '끄ิ적', 'else') 검수 전에 거절한다.
+              // 라틴 문자는 설정에 라틴 문자가 전혀 없을 때만 거절한다(영문 이름을 쓰는 설정은 허용).
+              const spoken = candidate.say + candidate.action, latinAllowed = /[A-Za-z]/.test(sources.filter(s=>s.kind !== 'speech-and-attempt-only').map(s=>s.text).join(' '));
+              if (/[^\p{Script=Hangul}\p{Script=Latin}\P{L}]/u.test(spoken) || (!latinAllowed && /[A-Za-z]{2,}/.test(spoken))) return {supported:false,issues:['한국어 대사에 다른 언어의 문자가 섞였습니다.'],evidence:[],method:'model-review'};
+              try { return {...await reviewGrounding(candidate, sources, options), method:'model-review'}; }
+              catch (error) { if (signal?.aborted || !/^(사실 검증|모델 응답이 JSON)/.test(error.message)) throw error; return {supported:false,issues:[`검수 응답 확인 실패: ${error.message}`.slice(0,500)],evidence:[],method:'model-review'}; }
+            };
             const inspect = async candidate => review
               ? checkGrounding(await review(candidate, sources, options), sources)
-              : dialogue && dialogue.options.some(p=>p.say===candidate.say && p.action===candidate.action) ? {supported:true,issues:[],evidence:[{sourceId:run.turns.find(t=>t.kind==='user-choice')?.id || 'world',quote:initialChoice || input.plot.premise}],method:'grounded-dialogue-options'} : strictGrounding(candidate, sources);
+              : dialogue && dialogue.options.some(p=>p.say===candidate.say && p.action===candidate.action) ? optionGrounding()
+              : free ? modelReview(candidate) : strictGrounding(candidate, sources);
             grounding = await inspect(answer);
             if (!grounding.supported) {
               run.rejectedDrafts.push({actorId:actor.id,round,candidate:clone(answer),review:grounding});
               signal?.throwIfAborted();
               answer = checkTurn(await (generate || ollama)([...messages,{role:'user',content:`사실 검증에서 거절되었습니다. ${JSON.stringify(grounding.issues)}
-${dialogue?`이번 턴은 선택에 근거한 대화 모드다. 아래 대사/행동 쌍 중 하나만 정확히 출력하라: ${JSON.stringify(dialogue.options)}`:`이번 실행은 설정 엄격 모드다. say는 아래 허용 문장 1~2개만 골라 그대로 이어 써라: ${JSON.stringify(SAFE_LINES)}\n상대 말에 반응하는 문장을 골라라. action은 아래 목록 중 정확히 하나를 그대로 출력하라: ${JSON.stringify(SAFE_ACTIONS)}`}
+${free?'같은 장면에서 거절된 사실을 빼고, 감정·의견·질문·제안·시도로만 다시 써라.':dialogue?`이번 턴은 선택에 근거한 대화 모드다. 아래 대사/행동 쌍 중 하나만 정확히 출력하라: ${JSON.stringify(dialogue.options)}`:`이번 실행은 설정 엄격 모드다. say는 아래 허용 문장 1~2개만 골라 그대로 이어 써라: ${JSON.stringify(SAFE_LINES)}\n상대 말에 반응하는 문장을 골라라. action은 아래 목록 중 정확히 하나를 그대로 출력하라: ${JSON.stringify(SAFE_ACTIONS)}`}
 새 사실·장소·증거·숫자를 추가하지 마라. JSON {"say":"...","action":"..."}만 출력하라.`}],options));
               grounding = await inspect(answer);
               if (!grounding.supported) {
                 run.rejectedDrafts.push({actorId:actor.id,round,candidate:clone(answer),review:grounding});
-                throw new Error(`설정 밖 사실이 검출되어 이 응답을 채택하지 않았습니다: ${grounding.issues.join(' / ')}`);
+                // 두 번 거절되면 실행을 버리지 않고 선택에 근거한 허용 대화 제안으로 대체한다(자유 생성 아님으로 표시).
+                const replacement = dialogue?.options.find(p=>!repeated(p)) || dialogue?.options[0];
+                if (!replacement) throw new Error(`설정 밖 사실이 검출되어 이 응답을 채택하지 않았습니다: ${grounding.issues.join(' / ')}`);
+                answer = clone(replacement); grounding = optionGrounding(); fallback = true;
               }
             }
           }
           if(!selected && bounded && repeated(answer)){
             const replacement=dialogue.options.find(p=>!repeated(p));
-            if(replacement){answer=clone(replacement);dialogueRepair=true;grounding={supported:true,issues:[],evidence:[{sourceId:run.turns.find(t=>t.kind==='user-choice')?.id || 'world',quote:initialChoice || input.plot.premise}],method:'grounded-dialogue-options'};}
+            if(replacement){answer=clone(replacement);dialogueRepair=true;grounding=optionGrounding();}
           }
           signal?.throwIfAborted();
           run.turns.push({ id: `${turnPrefix}r${i + 1}_t${run.turns.length + 1}`, round, actorId: actor.id,
             name: actor.name, ...answer, kind: selected ? 'user-choice' : 'generated-roleplay', physicalOutcomeVerified: false,
             ...(grounding ? {grounding} : {}),
-            ...(!selected && dialogue?{dialogue:{mode:dialogue.mode,phase:dialogue.phase,responseOrigin:dialogueRepair?'bounded-diversity-repair':'model',externalEventsCreated:false}}:{}),
+            ...(!selected && dialogue?{dialogue:{mode:dialogue.mode,phase:dialogue.phase,policy:free?'free':'bounded',responseOrigin:fallback?'bounded-fallback':dialogueRepair?'bounded-diversity-repair':'model',externalEventsCreated:false}}:{}),
             ...(qualityRetry ? { qualityRetry:true, qualityWarnings: repeated(answer) ? ['반복 응답: 재요청 후에도 동일 대사·행동이 남았습니다.'] : [] } : {}) });
           calls++;
           // 해당 라운드의 모든 참여자 기록이 채택된 뒤에만 작성자 승인 사건을 확정한다.
@@ -346,6 +400,6 @@ ${dialogue?`이번 턴은 선택에 근거한 대화 모드다. 아래 대사/�
     batch.completedAt = new Date().toISOString();
     return batch;
   }
-  return { VERSION, validate, normalizeCapture, prompt, runBatch, ollama, requestJSON, groundingSources, checkGrounding, reviewGrounding, strictGrounding, validateEvents, dialogueOptions };
+  return { VERSION, validate, normalizeCapture, prompt, runBatch, ollama, requestJSON, groundingSources, checkGrounding, reviewGrounding, strictGrounding, validateEvents, dialogueOptions, choiceObject, seededShuffle };
 })();
 if (typeof module !== 'undefined') module.exports = WWStory;

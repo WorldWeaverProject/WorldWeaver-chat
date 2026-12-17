@@ -26,14 +26,14 @@ source: [SPC-CHAT-001, EPC-CHAT-002 E03-T01]
 
 | 객체 | 위치 | 필드 | 규칙 |
 | --- | --- | --- | --- |
-| ProjectSnapshot | `project.snapshot` | `id`, `source?`, `plot{title, premise, narrator, characters[]}`, `settings{runs, rounds, seed, provider}` | 인물 1~3명, 반복 1~3회, 라운드 1~8. 모든 시나리오가 공유하는 세계관·인물·실행 조건 |
+| ProjectSnapshot | `project.snapshot` | `id`, `source?`, `plot{title, premise, narrator, characters[]}`, `settings{runs, rounds, seed, provider, dialogue?}` | 인물 1~3명, 반복 1~3회, 라운드 1~8. `dialogue`는 `bounded`(기본, 생략 가능) 또는 `free`(0.3.24, 자유 대화 + 턴마다 모델 검수). 모든 시나리오가 공유하는 세계관·인물·실행 조건 |
 | 입력 개정 | `project.revision` | 1 이상의 정수 | 화면에서 프로젝트를 고칠 때마다 1 증가. 결과는 실행 당시 프로젝트 전체(개정 번호 포함)를 복사해 보관 |
 | Scenario | `project.scenarios[]` | `id`, `title`, `opening`, `player{role, goal, style}`, `choices[]`, `eventRules[]?` | 1~3개. 시나리오마다 시작 상황·플레이어를 따로 보관 |
 | Choice | `scenario.choices[]` | `id`, `action`, `privateIntent?` | 시나리오마다 2~3개. 첫 플레이어 행동으로 고정 기록(`kind: user-choice`). 결과를 강제하지 않음 |
 | 승인 사건 | `scenario.eventRules[]` | `id`, `choiceId`, `afterRound`, `requires[]`, `fact` | [승인 사건 명세](approved-events.md). 같은 시나리오의 선택만 참조 |
 | 실행 대상 | `project.selectedScenarioIds[]` | 시나리오 ID 목록 | 기본 실행 대상. 비어 있거나 없는 ID면 거부 |
 | Run | `branch-result.branches[].batch.runs[]` | `id`(`run_n`), `seed`, `status`, `turns[]`, `events[]`, `canonicalFacts[]`, `rejectedDrafts[]`, `error?` | 상태: complete / failed / cancelled. 시드는 `snapshot.settings.seed + 반복 번호 - 1`로 선택 간 대응 |
-| Turn | `run.turns[]` | `id`, `round`, `actorId`, `name`, `say`, `action`, `kind`, `physicalOutcomeVerified: false`, `grounding?`, `dialogue?` | `action`은 시도이며 성공 판정이 아님. 첫 턴은 선택 그대로 |
+| Turn | `run.turns[]` | `id`, `round`, `actorId`, `name`, `say`, `action`, `kind`, `physicalOutcomeVerified: false`, `grounding?`, `dialogue?` | `action`은 시도이며 성공 판정이 아님. 첫 턴은 선택 그대로. `dialogue.policy`(bounded/free)·`dialogue.responseOrigin`(model / bounded-diversity-repair / bounded-fallback)으로 대사 출처를 남김. 자유 대화의 `grounding.method: model-review`는 보장이 아니며 대사는 확정 사실(`canonicalFacts`)이 되지 않음 |
 | 이어보기 | `branch-result.continuations[]` | `id`(`c n`), `parent{choiceId, runId, continuationId, lastTurnId, turnCount}`, `choice`, `story`, `batch` | 완료된 Run의 마지막 턴 뒤에서만. 턴 ID는 `c n_` 접두사 |
 | SceneSummary | `branch-result.summaries[]` | `id`, `runRef{choiceId, runId, continuationId}`, `title`, `text`, `evidenceTurnIds[]`, `origin: model-summary`, `confirmed: false`, `model` | 근거 턴은 같은 Run에만 있어야 함. 모델 요약이며 확정 상태가 아님(E05-T02) |
 | VisualVariant | (예약) | `id`, `sceneId`, `evidenceTurnIds`, `prompt`, `baseModel`, `lora{id, strength}`, `seed`, `options`, `status`, `image{path, sha256}` | **예약만 함, 미구현**(E07·E08). 아래 이미지 저장 방식 참고 |

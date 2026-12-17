@@ -9,16 +9,20 @@ function draftProject() {
   const next = {id:s.id, title:el('scenario-title').value, opening:el('scenario-opening').value,
     player:{...current.story.player, role:el('scenario-role').value, goal:el('scenario-goal').value}, choices:current.choices,
     ...(current.eventRules?.length ? {eventRules:current.eventRules} : {})};
-  return WWProject.validate({...project, scenarios:project.scenarios.map(x => x.id === s.id ? next : x)});
+  const {dialogue, ...settings} = project.snapshot.settings;
+  return WWProject.validate({...project, snapshot:{...project.snapshot, settings:{...settings, ...(current.story.dialogue ? {dialogue:current.story.dialogue} : {})}},
+    scenarios:project.scenarios.map(x => x.id === s.id ? next : x)});
 }
 function commitActive() {
   if (!project || switchingScenario) return;
   const candidate = draftProject();
-  const serialized = JSON.stringify(candidate.scenarios);
+  const serialized = inputKey(candidate);
   if (serialized !== committedScenarios) { candidate.revision = project.revision + 1; committedScenarios = serialized; }
   project = candidate;
 }
-function bumpRevision() { project.revision += 1; committedScenarios = JSON.stringify(project.scenarios); }
+// 개정 번호는 시나리오 내용과 실행 조건(대화 방식 포함)이 바뀔 때 오른다.
+function inputKey(p) { return JSON.stringify([p.scenarios, p.snapshot.settings]); }
+function bumpRevision() { project.revision += 1; committedScenarios = inputKey(project); }
 function refreshScenarioList() {
   const select = el('scenario-select'); select.replaceChildren();
   const targets = el('scenario-targets');
@@ -52,7 +56,7 @@ function showScenario(id) {
     (saved ? ` · 이 결과는 개정 ${saved.revision} 입력으로 실행했습니다${saved.revision !== project.revision ? '. 결과는 실행 당시 입력을 그대로 보관하며 이후 편집으로 바뀌지 않습니다' : ''}.` : ' · 이 시나리오의 결과 없음'));
 }
 function enterProject(next, results = new Map()) {
-  project = next; projectResults = results; committedScenarios = JSON.stringify(project.scenarios);
+  project = next; projectResults = results; committedScenarios = inputKey(project);
   el('project-editor').hidden = false; el('convert-project').disabled = true;
   showScenario(project.selectedScenarioIds[0]);
 }
@@ -77,6 +81,12 @@ globalThis.WWOnBranchResult = next => {
   setProjectStatus(`프로젝트 · 입력 개정 ${project.revision} · 시나리오 ${activeScenario().title}의 결과를 보관했습니다.`);
 };
 // E03-T04: 한도 검사와 예상 호출량(역할극·요약 분리). 기본 실행 대상은 고른 시나리오뿐이다.
+// 대화 방식은 프로젝트 실행 조건(snapshot.settings.dialogue)에 저장한다.
+globalThis.WWProjectDialogueChanged = () => {
+  if (!project) return;
+  try { commitActive(); setProjectStatus(`프로젝트 · 시나리오 ${project.scenarios.length}개 · 입력 개정 ${project.revision} · 대화 방식 ${project.snapshot.settings.dialogue === 'free' ? '자유' : '제한'}`); }
+  catch (error) { setProjectStatus(error.message); }
+};
 globalThis.WWProjectEstimate = () => {
   if (!project) return false;
   if (switchingScenario) return true;
@@ -88,7 +98,7 @@ globalThis.WWProjectEstimate = () => {
     const L = WWProject.LIMITS;
     el('estimate').textContent = `한도 확인 통과 (시나리오 1~${L.scenarios} · 선택 ${L.choicesMin}~${L.choicesMax} · 반복 1~${L.runs} · 라운드 1~${L.rounds} · 인물 1~${L.characters}). ` +
       `편집 중 시나리오만: 선택 ${here.choices}개 × ${here.runs}회 × ${here.rounds}라운드 · 역할극 호출 ${here.rolePlayCalls}회 · 요약 호출 ${here.summaryCalls}회. ` +
-      `고른 시나리오 ${picked.scenarios}개 실행: 역할극 호출 ${picked.rolePlayCalls}회 · 요약 호출 ${picked.summaryCalls}회 · ${picked.provider} / ${picked.model || '연결 점검'}${picked.provider === 'mock' ? ' (Mock 실제 호출 0회)' : ''}. ${picked.note}`;
+      `고른 시나리오 ${picked.scenarios}개 실행: 역할극 호출 ${picked.rolePlayCalls}회 · 요약 호출 ${picked.summaryCalls}회 · ${picked.provider} / ${picked.model || '연결 점검'}${picked.provider === 'mock' ? ' (Mock 실제 호출 0회)' : ''}${dialogueNote(picked.rolePlayCalls)}. ${picked.note}`;
     el('run-project').disabled = Boolean(controller);
   } catch (error) {
     el('estimate').textContent = `실행 조건 확인 필요: ${error.message}`; el('run-project').disabled = true;

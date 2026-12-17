@@ -83,7 +83,9 @@ const generate=tag=>async messages=>{const context=JSON.parse(messages[1].conten
     const reply=realRun.turns[1];
     assert.match(reply.say,/편지/,'상대가 이번 선택의 대상(편지)에 반응');
     const next=realRun.turns.find(t=>t.round===2 && t.actorId==='player');
-    assert.ok(next.say.includes(reply.say.split('?')[0]),'플레이어가 상대의 직전 말을 받아 답함');
+    // 0.3.24: 2라운드부터는 서로의 문장을 인용만 되풀이하지 않고, 이미 나온 말을 다시 하지 않는다.
+    assert.ok(!realRun.turns.slice(0,realRun.turns.indexOf(next)).some(t=>t.say===next.say),'플레이어가 이미 나온 말을 반복하지 않음');
+    assert.ok(!/라고 하셨죠/.test(next.say),'2라운드에서 직전 말 인용 반복 없음');
     assert.equal(realRun.events.length,0);
   }finally{global.fetch=original;}
 
@@ -95,8 +97,12 @@ const generate=tag=>async messages=>{const context=JSON.parse(messages[1].conten
   assert.notDeepEqual(optsLetter,optsWait);
   assert.match(optsLetter[0],/편지/);
   const withLine=[...say('숨겨 둔 편지를 꺼내 보여준다.'),{id:'r1_t2',round:1,actorId:'librarian',name:'사서',say:'이 편지는 누가 썼나요?',action:'질문한다.',kind:'generated-roleplay'}];
-  const playerOpts=story.dialogueOptions(input,{id:'player',name:'플레이어'},withLine,'숨겨 둔 편지를 꺼내 보여준다.',2).options;
-  assert.ok(playerOpts[0].say.includes('이 편지는 누가 썼나요?'),'직전 질문을 인용해 답함');
+  const playerOpts=story.dialogueOptions(input,{id:'assistant',name:'조수'},withLine,'숨겨 둔 편지를 꺼내 보여준다.',1).options;
+  assert.ok(playerOpts[0].say.includes('이 편지는 누가 썼나요?'),'첫 라운드에서 직전 질문을 인용해 답함');
+  // 시드가 다르면 후보 순서가 달라지고, 같은 시드는 같은 순서다.
+  const order=seed=>story.dialogueOptions(input,librarian,say('여기서 기다린다.'),'여기서 기다린다.',2,seed).options.map(o=>o.say).join('|');
+  assert.equal(order(5),order(5));assert.notEqual(order(5),order(6));
+  assert.equal(story.choiceObject('사정은 말하지 않고 빵 한 봉지를 고르며 안부만 묻는다.'),'빵 한 봉지','수량 단위가 아닌 대상');
   assert.ok(!/[0-9]/.test(JSON.stringify(playerOpts)),'선택지에 새 숫자·사실 없음');
 
   // Mock 공급자로도 구조 왕복 가능

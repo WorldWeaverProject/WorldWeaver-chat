@@ -12,7 +12,7 @@ ok('반복 시드 서로 다름',r.branches.every(b=>new Set(b.batch.runs.map(x=
 ok('턴 ID 실행 안에서 유일',r.branches.every(b=>b.batch.runs.every(x=>new Set(x.turns.map(t=>t.id)).size===x.turns.length)));
 ok('다른 선택 문장 미포함',r.branches.every(b=>input.choices.filter(c=>c.id!==b.choiceId).every(c=>!JSON.stringify(b.batch.runs).includes(c.action))));
 ok('승인 사건은 해당 선택에만',r.branches.every(b=>b.batch.runs.every(x=>x.events.every(e=>(input.eventRules||[]).find(rule=>rule.id===e.ruleId).choiceId===b.choiceId))));
-ok(`공급자 ${input.story.provider.kind}${input.story.provider.model?' '+input.story.provider.model:''}`,r.input.story.provider.kind===input.story.provider.kind&&(input.story.provider.kind==='mock'||r.branches.every(b=>b.batch.generation.groundingPolicy==='strict-closed-world')));
+ok(`공급자 ${input.story.provider.kind}${input.story.provider.model?' '+input.story.provider.model:''}`,r.input.story.provider.kind===input.story.provider.kind&&(input.story.provider.kind==='mock'||r.branches.every(b=>['strict-closed-world','model-review-with-bounded-fallback'].includes(b.batch.generation.groundingPolicy))));
 ok('큐 전부 complete',(r.queue||[]).length===input.choices.length&&r.queue.every(q=>q.status==='complete'));
 const quality=r.branches.map(b=>({choice:b.choiceId,runs:b.batch.runs.map(x=>{const ai=x.turns.filter(t=>t.kind!=='user-choice');return {id:x.id,seed:x.seed,turns:x.turns.length,ai:ai.length,uniqSay:new Set(ai.map(t=>t.say)).size,uniqAction:new Set(ai.map(t=>t.action)).size,repair:ai.filter(t=>t.dialogue?.responseOrigin==='bounded-diversity-repair').length,rejected:x.rejectedDrafts.length,events:x.events.length};})}));
 const sameAcrossRepeats=r.branches.map(b=>JSON.stringify(b.batch.runs[0].turns.map(t=>t.say))===JSON.stringify(b.batch.runs[1].turns.map(t=>t.say)));

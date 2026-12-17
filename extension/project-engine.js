@@ -24,7 +24,7 @@ const WWProject = (() => {
     return {format:'worldweaver.branch-input', version:'1.0',
       story:{format:'worldweaver.story-input', version:'1.0', ...(snapshot.source ? {source:clone(snapshot.source)} : {}),
         plot:{title:snapshot.plot.title, premise:snapshot.plot.premise, narrator:snapshot.plot.narrator || '', opening:scenario.opening, characters:clone(snapshot.plot.characters)},
-        player:clone(scenario.player), runs:snapshot.settings.runs, rounds:snapshot.settings.rounds, seed:snapshot.settings.seed, provider:clone(snapshot.settings.provider)},
+        player:clone(scenario.player), runs:snapshot.settings.runs, rounds:snapshot.settings.rounds, seed:snapshot.settings.seed, provider:clone(snapshot.settings.provider), ...(snapshot.settings.dialogue ? {dialogue:snapshot.settings.dialogue} : {})},
       choices:clone(scenario.choices), ...(scenario.eventRules?.length ? {eventRules:clone(scenario.eventRules)} : {})};
   }
 
@@ -60,7 +60,7 @@ const WWProject = (() => {
     const s = input.story;
     return validate({format:FORMAT, version:VERSION, revision:1,
       snapshot:{id:snapshotId, ...(s.source ? {source:s.source} : {}), plot:{title:s.plot.title, premise:s.plot.premise, narrator:s.plot.narrator || '', characters:s.plot.characters},
-        settings:{runs:s.runs, rounds:s.rounds, seed:s.seed, provider:s.provider}},
+        settings:{runs:s.runs, rounds:s.rounds, seed:s.seed, provider:s.provider, ...(s.dialogue ? {dialogue:s.dialogue} : {})}},
       scenarios:[{id:scenarioId, title:title || s.plot.title, opening:s.plot.opening, player:s.player, choices:input.choices, ...(input.eventRules?.length ? {eventRules:input.eventRules} : {})}],
       selectedScenarioIds:[scenarioId]});
   }

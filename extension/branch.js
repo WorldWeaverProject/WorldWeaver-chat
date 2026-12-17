@@ -39,6 +39,8 @@ function save(value, filename) {
   const url = URL.createObjectURL(new Blob([JSON.stringify(value,null,2)],{type:'application/json'}));
   const a = node('a'); a.href=url; a.download=filename; a.click(); setTimeout(() => URL.revokeObjectURL(url),1000);
 }
+// 자유 대화는 턴마다 검수 호출 1회가 더 든다(거절되면 재작성·재검수로 더 늘 수 있음).
+function dialogueNote(calls) { return storyInput?.dialogue === 'free' && storyInput.provider.kind !== 'mock' ? ` · 자유 대화 검수 호출 ${calls}회 이상 추가` : ''; }
 function estimate() {
   if (!storyInput) return;
   if (globalThis.WWProjectEstimate?.()) return;
@@ -46,7 +48,7 @@ function estimate() {
   const slots = count * storyInput.runs * storyInput.rounds * (storyInput.plot.characters.length+1);
   const calls = slots - count * storyInput.runs;
   const summaries = el('summaries-enabled')?.checked ? count * storyInput.runs : 0;
-  el('estimate').textContent=`선택 ${count}개 × ${storyInput.runs}회 × ${storyInput.rounds}라운드 · ${storyInput.provider.kind} / ${storyInput.provider.model || '연결 점검'} · 역할극 호출 ${calls}회(첫 행동 고정 제외) · 요약 호출 ${summaries}회${storyInput.provider.kind === 'mock' ? ' (Mock 실제 호출 0회)' : ''}`;
+  el('estimate').textContent=`선택 ${count}개 × ${storyInput.runs}회 × ${storyInput.rounds}라운드 · ${storyInput.provider.kind} / ${storyInput.provider.model || '연결 점검'} · 역할극 호출 ${calls}회(첫 행동 고정 제외) · 요약 호출 ${summaries}회${storyInput.provider.kind === 'mock' ? ' (Mock 실제 호출 0회)' : ''}${dialogueNote(calls)}`;
 }
 function showRun(branch, run, targetId) {
   const detail=el('detail'); detail.replaceChildren();
@@ -71,8 +73,9 @@ function showRun(branch, run, targetId) {
     const block=node('article');
     block.append(node('h3',`${turn.round}라운드 · ${turn.name}`),node('p',turn.say),node('p',turn.action),node('small',`${turn.id} · ${turn.kind === 'user-choice' ? '사용자가 지정한 첫 선택' : 'AI 역할극 / 행동 성공 미판정'}`));
     if(turn.dialogue?.responseOrigin==='bounded-diversity-repair') block.append(node('small','반복 완화: 허용된 대화 제안 중 중복 없는 응답으로 교체 · 자유 생성 아님'));
+    if(turn.dialogue?.responseOrigin==='bounded-fallback') block.append(node('small','모델 검수에서 두 번 거절되어 허용된 대화 제안으로 대체 · 자유 생성 아님'));
     if(turn.qualityRetry) block.append(node('small','동일 응답 감지로 1회 재요청함'));
-    if(turn.grounding) block.append(node('small',`설정 근거 검사 · ${turn.grounding.method === 'grounded-dialogue-options' ? '선택 근거 대화 규칙' : turn.grounding.method === 'strict-closed-world' ? '엄격 표현 규칙' : '모델 검수'} · ${turn.grounding.evidence.map(e=>e.sourceId).join(', ')}`));
+    if(turn.grounding) block.append(node('small',`설정 근거 검사 · ${turn.grounding.method === 'grounded-dialogue-options' ? '선택 근거 대화 규칙' : turn.grounding.method === 'strict-closed-world' ? '엄격 표현 규칙' : '모델 검수(보장 아님 · 확정 사실로 쓰지 않음)'} · ${turn.grounding.evidence.map(e=>e.sourceId).join(', ')}`));
     for(const warning of turn.qualityWarnings || []) block.append(node('p',warning));
     for(const event of run.events || []) if(event.afterTurnId === turn.id) block.append(node('h4','작성자 승인 사건'),node('p',event.fact),node('small',`${event.id} · ${event.round}라운드 종료 후 규칙 적용 · AI 추론 결과 아님`));
     detail.append(block);
@@ -190,6 +193,7 @@ function loadBranchInput(raw, {keepProject = false} = {}){
     else if(raw.format==='worldweaver.branch-input') {const valid=WWBranch.validate(raw); nextStory=valid.story; choices=valid.choices;rules=valid.eventRules || [];}
     else nextStory=WWStory.validate(raw);
     storyInput=nextStory; result=nextResult;
+    if(el('dialogue-mode')) el('dialogue-mode').value=storyInput.dialogue || 'bounded';
     choiceIds=['a','b','c'].map((id,index)=>choices[index]?.id || id);
     eventRows.clear();el('event-rules').replaceChildren();for(const rule of rules)addEventRule(rule);
     ['a','b','c'].forEach((id,index)=>{el(`choice-${id}`).value=choices[index]?.action || '';el(`private-${id}`).value=choices[index]?.privateIntent || '';});
@@ -209,6 +213,11 @@ el('file').addEventListener('change',async event=>{
   finally{event.target.value='';}
 });
 el('choice-c').addEventListener('input',estimate);
+el('dialogue-mode')?.addEventListener('change',()=>{
+  if(!storyInput) return;
+  const {dialogue, ...rest}=storyInput; storyInput=el('dialogue-mode').value==='free' ? {...rest, dialogue:'free'} : rest;
+  globalThis.WWProjectDialogueChanged?.(); estimate();
+});
 for(const id of ['map-choice','map-status','map-continuations']) el(id)?.addEventListener('change',render);
 el('add-event').addEventListener('click',()=>{try{addEventRule();}catch(error){el('status').textContent=error.message;}});
 el('start').addEventListener('click',async()=>{

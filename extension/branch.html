@@ -19,7 +19,7 @@
 <fieldset id="scenario-targets"><legend>실행할 시나리오 (기본은 편집 중인 시나리오 하나)</legend></fieldset>
 <button id="run-project" type="button">고른 시나리오 실행</button><button id="save-project" type="button">프로젝트 저장</button><button id="save-project-result" type="button" disabled>프로젝트 결과 저장</button>
 </div></section>
-<h2>VN 선택지 가져오기 <small>연동 버전 0.3.23</small></h2>
+<h2>VN 선택지 가져오기 <small>연동 버전 0.3.24</small></h2>
 <p>실행 입력을 먼저 불러온 뒤 제타의 ‘인트로’ 탭에서 선택지를 모두 펼쳐주세요. 읽기는 입력을 바꾸지 않습니다.</p>
 <button id="capture-vn-choices">현재 VN 선택지 읽기</button><button id="restore-vn-choices">저장한 선택 비교 입력 복원</button>
 <small>복원은 선택지 적용 당시 저장한 실행 입력 전체로 현재 화면을 교체합니다. 이후 수동 수정은 ‘비교 입력 저장’으로 파일에 보관하세요.</small>
@@ -37,6 +37,7 @@
 <h2>작성자가 허용한 사건·결과</h2>
 <p>선택과 라운드에 연결한 사건만 확정됩니다. 선행 사건이 있으면 그 사건 뒤에만 적용됩니다. AI가 판단한 성공이나 실제 제타의 결과가 아니라, 작성자가 정한 시험 조건입니다.</p>
 <div id="event-rules"></div><button id="add-event" disabled>승인 사건 추가</button>
+<label for="dialogue-mode">대화 방식</label><select id="dialogue-mode"><option value="bounded">제한 대화 (기본 · 선택에 근거한 대화 후보 중 선택)</option><option value="free">자유 대화 (모델이 직접 작성 · 턴마다 모델 검수, 두 번 거절되면 제한 대화로 대체)</option></select>
 <label><input type="checkbox" id="summaries-enabled"> 실행이 끝나면 실행마다 장면 요약 1회 (모델 요약 · 확정 상태 아님)</label>
 <p id="estimate">반복 횟수·라운드·모델은 불러온 입력을 사용합니다.</p>
 <small>같은 대사·행동이 그대로 반복되면 해당 응답만 최대 1회 재요청합니다. 예상 호출 수보다 늘 수 있으며, 여전히 반복되면 경고를 표시합니다.</small>

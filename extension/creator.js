@@ -30,6 +30,7 @@ function readInput() {
       characters: [...rowData.values()].map(c => ({ id: c.id, name: c.name.value, description: c.description.value })) },
     player: { role: $('player-role').value, goal: $('player-goal').value, style: $('style').value },
     runs: Number($('runs').value), rounds: Number($('rounds').value), seed: Number($('seed').value),
+    ...($('dialogue')?.value === 'free' ? { dialogue: 'free' } : {}),
     provider: { kind: $('provider').value, model: $('model').value } });
 }
 function setPlot(plot) {
@@ -70,6 +71,7 @@ $('input-file').addEventListener('change', async event => {
     setPlot(input.plot); captureSource = input.source || null;
     $('player-role').value = input.player.role; $('player-goal').value = input.player.goal; $('style').value = input.player.style;
     for (const key of ['runs', 'rounds', 'seed']) $(key).value = input[key];
+    if ($('dialogue')) $('dialogue').value = input.dialogue || 'bounded';
     $('provider').value = input.provider.kind; $('model').value = input.provider.model || '';
     $('capture-status').textContent = '저장한 입력을 불러왔습니다. 현재 제타 편집기 내용과 다를 수 있습니다.';
     saveDraft();
