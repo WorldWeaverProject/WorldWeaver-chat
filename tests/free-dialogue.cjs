@@ -10,7 +10,7 @@ const fixture=()=>{const x=structuredClone(require('../examples/story-input-mock
     let content;
     if(/UNSUPPORTED WORLD FACTS/.test(system)){
       const {candidate,sources}=JSON.parse(body.messages[1].content);
-      content=/범인/.test(candidate.say)?{supported:false,issues:['범인이라는 새 인물을 만들었습니다.'],evidence:[]}:{supported:true,issues:[],evidence:[{sourceId:'world',quote:sources.find(s=>s.id==='world').text.slice(0,6)}]};
+      content=/범인/.test(candidate.say)?{supported:false,issues:['범인이라는 새 인물을 만들었습니다.'],evidence:[]}:{supported:true,issues:[],evidence:[{sourceId:'world',quote:sources.find(s=>s.id==='world').text.slice(0,6)},{sourceId:'world',quote:'원문에 없는 인용 오타'}]};
     } else if(foreign>0){foreign--;content={say:'그家伙는 누군가 else예요.',action:'고개를 젓는다.'};}
     else if(invent>0){invent--;content={say:'범인을 찾았어요.',action:'범인을 가리킨다.'};}
     else content={say:['어제 무슨 일이 있었는지 듣고 싶어요.','그 말은 조금 믿기 어렵네요.','먼저 같이 찾아보면 어떨까요?','왜 지금에서야 말씀하시는 거죠?','저는 아직 판단을 미루고 싶어요.','서가 쪽을 함께 살펴봐요.'][(requests.length+body.options.seed)%6]+` (${requests.length})`,action:`${requests.length}번째 행동을 시도한다.`};

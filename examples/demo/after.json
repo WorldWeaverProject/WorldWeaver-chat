@@ -1,0 +1,1487 @@
+{
+  "format": "worldweaver.branch-result",
+  "version": "1.0",
+  "input": {
+    "format": "worldweaver.branch-input",
+    "version": "1.0",
+    "story": {
+      "format": "worldweaver.story-input",
+      "version": "1.0",
+      "plot": {
+        "title": "비 오는 날의 약속",
+        "premise": "작은 골목의 빵집. 방문자와 빵집 주인은 오래전 문을 닫는 날 빵집 앞에서 다시 만나기로 약속했지만, 방문자는 그날 나타나지 않았다. 몇 해 만에 방문자가 비를 피해 빵집에 들어왔다.",
+        "narrator": "",
+        "opening": "문에 달린 종이 울리자 계산대 뒤의 빵집 주인이 고개를 들었다. 반가운 얼굴이었지만 표정은 금세 굳었다. 진열대를 정리하던 주인의 동생도 손을 멈췄다.",
+        "characters": [
+          {
+            "id": "owner",
+            "name": "빵집 주인",
+            "description": "골목 빵집을 지켜 온 주인. 약속한 날 문 앞에서 오래 기다렸다. 서운함을 숨기지만 왜 오지 않았는지 듣고 싶어 한다. 그날 이후 해마다 약속한 날이면 가게 불을 늦게까지 켜 두지만, 그 이유를 누구에게도 말하지 않는다."
+          },
+          {
+            "id": "sibling",
+            "name": "주인의 동생",
+            "description": "빵집 일을 돕는 주인의 동생. 그날 기다리던 형을 기억해 방문자에게 경계심이 있다. 형이 상처받지 않기를 바란다. 그날 밤 형이 가게 문을 닫은 뒤에도 비를 맞으며 늦게까지 문 앞에 서 있었던 것을 지켜봤다. 방문자가 아무 일 없었다는 듯 굴면 그 일을 꺼내 따지려 한다."
+          }
+        ]
+      },
+      "player": {
+        "role": "몇 해 만에 골목으로 돌아온 오랜 친구",
+        "goal": "약속에 오지 못한 일을 풀고 다시 가까워진다",
+        "style": "cooperative"
+      },
+      "runs": 2,
+      "rounds": 3,
+      "seed": 23,
+      "provider": {
+        "kind": "ollama",
+        "model": "qwen3:8b"
+      },
+      "dialogue": "free"
+    },
+    "choices": [
+      {
+        "id": "confess",
+        "action": "약속한 날 오지 못한 사정을 솔직하게 털어놓는다.",
+        "privateIntent": "그날 가족이 갑자기 병원에 입원해 연락할 겨를이 없었다. 변명처럼 들릴까 봐 오래 말하지 못했다."
+      },
+      {
+        "id": "avoid",
+        "action": "사정은 말하지 않고 빵 한 봉지를 고르며 안부만 묻는다.",
+        "privateIntent": "사정을 말하면 동정을 받는 것 같아 아직 꺼내고 싶지 않다. 먼저 분위기를 살피고 싶다."
+      }
+    ],
+    "eventRules": [
+      {
+        "id": "heard-reason",
+        "choiceId": "confess",
+        "afterRound": 1,
+        "requires": [],
+        "fact": "빵집 주인은 방문자가 약속한 날 오지 못한 사정이 있었다는 것을 들었다."
+      }
+    ]
+  },
+  "startedAt": "2026-12-17T02:06:36.710Z",
+  "status": "complete",
+  "branches": [
+    {
+      "choiceId": "confess",
+      "batch": {
+        "format": "worldweaver.story-batch",
+        "version": "1.0",
+        "engineVersion": "0.5.0",
+        "input": {
+          "format": "worldweaver.story-input",
+          "version": "1.0",
+          "plot": {
+            "title": "비 오는 날의 약속",
+            "premise": "작은 골목의 빵집. 방문자와 빵집 주인은 오래전 문을 닫는 날 빵집 앞에서 다시 만나기로 약속했지만, 방문자는 그날 나타나지 않았다. 몇 해 만에 방문자가 비를 피해 빵집에 들어왔다.",
+            "narrator": "",
+            "opening": "문에 달린 종이 울리자 계산대 뒤의 빵집 주인이 고개를 들었다. 반가운 얼굴이었지만 표정은 금세 굳었다. 진열대를 정리하던 주인의 동생도 손을 멈췄다.",
+            "characters": [
+              {
+                "id": "owner",
+                "name": "빵집 주인",
+                "description": "골목 빵집을 지켜 온 주인. 약속한 날 문 앞에서 오래 기다렸다. 서운함을 숨기지만 왜 오지 않았는지 듣고 싶어 한다. 그날 이후 해마다 약속한 날이면 가게 불을 늦게까지 켜 두지만, 그 이유를 누구에게도 말하지 않는다."
+              },
+              {
+                "id": "sibling",
+                "name": "주인의 동생",
+                "description": "빵집 일을 돕는 주인의 동생. 그날 기다리던 형을 기억해 방문자에게 경계심이 있다. 형이 상처받지 않기를 바란다. 그날 밤 형이 가게 문을 닫은 뒤에도 비를 맞으며 늦게까지 문 앞에 서 있었던 것을 지켜봤다. 방문자가 아무 일 없었다는 듯 굴면 그 일을 꺼내 따지려 한다."
+              }
+            ]
+          },
+          "player": {
+            "role": "몇 해 만에 골목으로 돌아온 오랜 친구",
+            "goal": "약속에 오지 못한 일을 풀고 다시 가까워진다",
+            "style": "cooperative"
+          },
+          "runs": 2,
+          "rounds": 3,
+          "seed": 23,
+          "provider": {
+            "kind": "ollama",
+            "model": "qwen3:8b"
+          },
+          "dialogue": "free"
+        },
+        "generation": {
+          "temperature": 0.8,
+          "num_predict": 512,
+          "qwen3Thinking": false,
+          "dialoguePolicy": "free-reviewed-v1",
+          "optionOrder": "seeded-shuffle",
+          "groundingPolicy": "model-review-with-bounded-fallback"
+        },
+        "startedAt": "2026-12-17T02:06:36.711Z",
+        "status": "complete",
+        "runs": [
+          {
+            "id": "run_1",
+            "seed": 23,
+            "status": "complete",
+            "turns": [
+              {
+                "id": "r1_t1",
+                "round": 1,
+                "actorId": "player",
+                "name": "플레이어",
+                "say": "",
+                "action": "약속한 날 오지 못한 사정을 솔직하게 털어놓는다.",
+                "kind": "user-choice",
+                "physicalOutcomeVerified": false
+              },
+              {
+                "id": "r1_t2",
+                "round": 1,
+                "actorId": "owner",
+                "name": "빵집 주인",
+                "say": "아, 오랜만이야. 우산 잊었나 보군. 비가 오다니, 약속한 날엔 안 오신 건가 봐.",
+                "action": "계산대 뒤에서 천천히 몸을 일으키며 주의 깊게 플레이어를 응시했다.",
+                "kind": "generated-roleplay",
+                "physicalOutcomeVerified": false,
+                "grounding": {
+                  "supported": true,
+                  "issues": [],
+                  "evidence": [
+                    {
+                      "sourceId": "r1_t1",
+                      "quote": "약속한 날 오지 못한 사정을 솔직하게 털어놓는다."
+                    },
+                    {
+                      "sourceId": "self",
+                      "quote": "서운함을 숨기지만 왜 오지 않았는지 듣고 싶어 한다."
+                    },
+                    {
+                      "sourceId": "opening",
+                      "quote": "반가운 얼굴이었지만 표정은 금세 굳었다."
+                    },
+                    {
+                      "sourceId": "world",
+                      "quote": "방문자는 그날 나타나지 않았다."
+                    }
+                  ],
+                  "method": "model-review"
+                },
+                "dialogue": {
+                  "mode": "disclose",
+                  "phase": "clarify",
+                  "policy": "free",
+                  "responseOrigin": "model",
+                  "externalEventsCreated": false
+                }
+              },
+              {
+                "id": "r1_t3",
+                "round": 1,
+                "actorId": "sibling",
+                "name": "주인의 동생",
+                "say": "형이 그날 비 맞으며 문앞에 서 있었는데... 빗속에서 웃고 있었어요. 이제 왜 그랬는지 아세요?",
+                "action": "팔을 가볍게 교차시키며 흐뭇한 눈빛으로 바라본다.",
+                "kind": "generated-roleplay",
+                "physicalOutcomeVerified": false,
+                "grounding": {
+                  "supported": true,
+                  "issues": [],
+                  "evidence": [
+                    {
+                      "sourceId": "self",
+                      "quote": "형이 상처받지 않기를 바란다. 그날 밤 형이 가게 문을 닫은 뒤에도 비를 맞으며 늦게까지 문 앞에 서 있었던 것을 지켜봤다."
+                    },
+                    {
+                      "sourceId": "r1_t2",
+                      "quote": "비가 오다니, 약속한 날엔 안 오신 건가 봐."
+                    }
+                  ],
+                  "method": "model-review"
+                },
+                "dialogue": {
+                  "mode": "disclose",
+                  "phase": "clarify",
+                  "policy": "free",
+                  "responseOrigin": "model",
+                  "externalEventsCreated": false
+                }
+              },
+              {
+                "id": "r1_t4",
+                "round": 2,
+                "actorId": "player",
+                "name": "플레이어",
+                "say": "비가 오던 날, 정말 안 오고 싶었어요. 그런데 그날은 가족이 병원에 갑자기 입원해서...",
+                "action": "눈을 떠나 잠시 말을 끊고, 어깨를 으쓱이는 듯한 제스처를 한다.",
+                "kind": "generated-roleplay",
+                "physicalOutcomeVerified": false,
+                "grounding": {
+                  "supported": true,
+                  "issues": [],
+                  "evidence": [
+                    {
+                      "sourceId": "self",
+                      "quote": "약속에 오지 못한 일을 풀고 다시 가까워진다"
+                    },
+                    {
+                      "sourceId": "self",
+                      "quote": "그날 가족이 갑자기 병원에 입원해 연락할 겨를이 없었다."
+                    },
+                    {
+                      "sourceId": "event_heard-reason",
+                      "quote": "빵집 주인은 방문자가 약속한 날 오지 못한 사정이 있었다는 것을 들었다."
+                    },
+                    {
+                      "sourceId": "r1_t1",
+                      "quote": "약속한 날 오지 못한 사정을 솔직하게 털어놓는다."
+                    }
+                  ],
+                  "method": "model-review"
+                },
+                "dialogue": {
+                  "mode": "disclose",
+                  "phase": "conditions",
+                  "policy": "free",
+                  "responseOrigin": "model",
+                  "externalEventsCreated": false
+                }
+              },
+              {
+                "id": "r1_t5",
+                "round": 2,
+                "actorId": "owner",
+                "name": "빵집 주인",
+                "say": "가족이 병원에 가자니 그때는 비가 너무 무서워서... 그날 빵집에 오지 못한 게 내 잘못이었어.",
+                "action": "손잡이를 잡은 손을 흔들며, 눈을 바닥으로 숨긴다.",
+                "kind": "generated-roleplay",
+                "physicalOutcomeVerified": false,
+                "grounding": {
+                  "supported": true,
+                  "issues": [],
+                  "evidence": [
+                    {
+                      "sourceId": "r1_t4",
+                      "quote": "그날은 가족이 병원에 갑자기 입원해서..."
+                    },
+                    {
+                      "sourceId": "self",
+                      "quote": "서운함을 숨기지만 왜 오지 않았는지 듣고 싶어 한다."
+                    }
+                  ],
+                  "method": "model-review"
+                },
+                "dialogue": {
+                  "mode": "disclose",
+                  "phase": "conditions",
+                  "policy": "free",
+                  "responseOrigin": "model",
+                  "externalEventsCreated": false
+                }
+              },
+              {
+                "id": "r1_t6",
+                "round": 2,
+                "actorId": "sibling",
+                "name": "주인의 동생",
+                "say": "형이 그날 비 맞으며 문앞에 서 있었는데... 빗속에서 웃고 있었어요. 이제 왜 그랬는지 아세요?",
+                "action": "팔을 가볍게 교차시키며 흐뭇한 눈빛으로 바라본다.",
+                "kind": "generated-roleplay",
+                "physicalOutcomeVerified": false,
+                "grounding": {
+                  "supported": true,
+                  "issues": [],
+                  "evidence": [
+                    {
+                      "sourceId": "r1_t3",
+                      "quote": "형이 그날 비 맞으며 문앞에 서 있었는데... 빗속에서 웃고 있었어요. 이제 왜 그랬는지 아세요?"
+                    }
+                  ],
+                  "method": "model-review"
+                },
+                "dialogue": {
+                  "mode": "disclose",
+                  "phase": "conditions",
+                  "policy": "free",
+                  "responseOrigin": "model",
+                  "externalEventsCreated": false
+                }
+              },
+              {
+                "id": "r1_t7",
+                "round": 3,
+                "actorId": "player",
+                "name": "플레이어",
+                "say": "그날은 정말 미안해요. 그런데 왜 그때 웃고 계셨어요?",
+                "action": "눈을 낮추며 주인의 방향으로 고개를 살짝 숙인다.",
+                "kind": "generated-roleplay",
+                "physicalOutcomeVerified": false,
+                "grounding": {
+                  "supported": true,
+                  "issues": [],
+                  "evidence": [
+                    {
+                      "sourceId": "r1_t5",
+                      "quote": "가족이 병원에 가자니 그때는 비가 너무 무서워서... 그날 빵집에 오지 못한 게 내 잘못이었어."
+                    },
+                    {
+                      "sourceId": "r1_t3",
+                      "quote": "형이 그날 비 맞으며 문앞에 서 있었는데... 빗속에서 웃고 있었어요. 이제 왜 그랬는지 아세요?"
+                    },
+                    {
+                      "sourceId": "r1_t6",
+                      "quote": "형이 그날 비 맞으며 문앞에 서 있었는데... 빗속에서 웃고 있었어요. 이제 왜 그랬는지 아세요?"
+                    }
+                  ],
+                  "method": "model-review"
+                },
+                "dialogue": {
+                  "mode": "disclose",
+                  "phase": "proposal",
+                  "policy": "free",
+                  "responseOrigin": "model",
+                  "externalEventsCreated": false
+                }
+              },
+              {
+                "id": "r1_t8",
+                "round": 3,
+                "actorId": "owner",
+                "name": "빵집 주인",
+                "say": "그날은 비가 너무 무서워서 나도 외로웠어. 그런데 너가 오지 않아도 나도 웃을 수는 없었지. 그냥 그때의 나를 잊어줘.",
+                "action": "계산대 뒤에서 한 걸음 뒤로 물러서며, 손끝으로 눈을 가리고는 곧이어 손을 내린다.",
+                "kind": "generated-roleplay",
+                "physicalOutcomeVerified": false,
+                "grounding": {
+                  "supported": true,
+                  "issues": [],
+                  "evidence": [
+                    {
+                      "sourceId": "r1_t5",
+                      "quote": "가족이 병원에 가자니 그때는 비가 너무 무서워서... 그날 빵집에 오지 못한 게 내 잘못이었어."
+                    },
+                    {
+                      "sourceId": "r1_t7",
+                      "quote": "그날은 정말 미안해요. 그런데 왜 그때 웃고 계셨어요?"
+                    },
+                    {
+                      "sourceId": "r1_t3",
+                      "quote": "형이 그날 비 맞으며 문앞에 서 있었는데... 빗속에서 웃고 있었어요. 이제 왜 그랬는지 아세요?"
+                    }
+                  ],
+                  "method": "model-review"
+                },
+                "dialogue": {
+                  "mode": "disclose",
+                  "phase": "proposal",
+                  "policy": "free",
+                  "responseOrigin": "model",
+                  "externalEventsCreated": false
+                }
+              },
+              {
+                "id": "r1_t9",
+                "round": 3,
+                "actorId": "sibling",
+                "name": "주인의 동생",
+                "say": "형이 그때 웃으려고 했던 건, 당신이 오지 않는 걸 알면서도 그걸 잊어줄 수 있다고 생각했기 때문이야.",
+                "action": "계산대 쪽으로 한 걸음 다가가며, 빵집 주인의 눈선을 따라다닌다.",
+                "kind": "generated-roleplay",
+                "physicalOutcomeVerified": false,
+                "grounding": {
+                  "supported": true,
+                  "issues": [],
+                  "evidence": [
+                    {
+                      "sourceId": "r1_t8",
+                      "quote": "그날은 비가 너무 무서워서 나도 외로웠어. 그런데 너가 오지 않아도 나도 웃을 수는 없었지. 그냥 그때의 나를 잊어줘."
+                    },
+                    {
+                      "sourceId": "r1_t7",
+                      "quote": "그날은 정말 미안해요. 그런데 왜 그때 웃고 계셨어요?"
+                    },
+                    {
+                      "sourceId": "r1_t5",
+                      "quote": "가족이 병원에 가자니 그때는 비가 너무 무서워서... 그날 빵집에 오지 못한 게 내 잘못이었어."
+                    }
+                  ],
+                  "method": "model-review"
+                },
+                "dialogue": {
+                  "mode": "disclose",
+                  "phase": "proposal",
+                  "policy": "free",
+                  "responseOrigin": "model",
+                  "externalEventsCreated": false
+                }
+              }
+            ],
+            "events": [
+              {
+                "id": "event_heard-reason",
+                "ruleId": "heard-reason",
+                "round": 1,
+                "afterTurnId": "r1_t3",
+                "fact": "빵집 주인은 방문자가 약속한 날 오지 못한 사정이 있었다는 것을 들었다.",
+                "kind": "author-approved",
+                "requires": []
+              }
+            ],
+            "rejectedDrafts": [
+              {
+                "actorId": "player",
+                "round": 2,
+                "candidate": {
+                  "say": "비가 오던 날, 정말 갑자기 가족이 병원에 입원해서 연락할 시간도 없었어요. 그때 빗속에서 웃고 있었던 건... 그때 마음이 편하려던 거 maybe요.",
+                  "action": "손끝으로 눈을 가리며 조용히 웃는다."
+                },
+                "review": {
+                  "supported": false,
+                  "issues": [
+                    "한국어 대사에 다른 언어의 문자가 섞였습니다."
+                  ],
+                  "evidence": [],
+                  "method": "model-review"
+                }
+              },
+              {
+                "actorId": "owner",
+                "round": 2,
+                "candidate": {
+                  "say": "아, 가족이 갑작스럽게 병원에 가야 했군요. 그날은 정말 마음이 허탈했겠어요.",
+                  "action": "계산대 뒤에서 잠시 침묵하다, 차분하게 고개를 숙이며 흠칫了一下"
+                },
+                "review": {
+                  "supported": false,
+                  "issues": [
+                    "한국어 대사에 다른 언어의 문자가 섞였습니다."
+                  ],
+                  "evidence": [],
+                  "method": "model-review"
+                }
+              },
+              {
+                "actorId": "sibling",
+                "round": 2,
+                "candidate": {
+                  "say": "형이 그날 비 맞으며 문앞에 서 있었던 게, 그때는 왜 그런지 몰랐어요. 그런데 지금 보니... 그 모습이 늘 마음에 남아요.",
+                  "action": "잠시 주인의 눈을 바라보며, 입꼬리를 살짝 подним는 듯하다."
+                },
+                "review": {
+                  "supported": false,
+                  "issues": [
+                    "한국어 대사에 다른 언어의 문자가 섞였습니다."
+                  ],
+                  "evidence": [],
+                  "method": "model-review"
+                }
+              }
+            ],
+            "canonicalFacts": [
+              {
+                "id": "world",
+                "text": "작은 골목의 빵집. 방문자와 빵집 주인은 오래전 문을 닫는 날 빵집 앞에서 다시 만나기로 약속했지만, 방문자는 그날 나타나지 않았다. 몇 해 만에 방문자가 비를 피해 빵집에 들어왔다."
+              },
+              {
+                "id": "opening",
+                "text": "문에 달린 종이 울리자 계산대 뒤의 빵집 주인이 고개를 들었다. 반가운 얼굴이었지만 표정은 금세 굳었다. 진열대를 정리하던 주인의 동생도 손을 멈췄다."
+              },
+              {
+                "id": "event_heard-reason",
+                "text": "빵집 주인은 방문자가 약속한 날 오지 못한 사정이 있었다는 것을 들었다."
+              }
+            ]
+          },
+          {
+            "id": "run_2",
+            "seed": 24,
+            "status": "complete",
+            "turns": [
+              {
+                "id": "r2_t1",
+                "round": 1,
+                "actorId": "player",
+                "name": "플레이어",
+                "say": "",
+                "action": "약속한 날 오지 못한 사정을 솔직하게 털어놓는다.",
+                "kind": "user-choice",
+                "physicalOutcomeVerified": false
+              },
+              {
+                "id": "r2_t2",
+                "round": 1,
+                "actorId": "owner",
+                "name": "빵집 주인",
+                "say": "어서 오세요. 오래 기다렸어요. 그날 이후로 해마다 이 불을 켰는데, 그 이유를 누구에게도 말하지 않았어요.",
+                "action": "계산대 뒤에서 천천히 몸을 앞으로 숙이며 방문자를 바라본다.",
+                "kind": "generated-roleplay",
+                "physicalOutcomeVerified": false,
+                "grounding": {
+                  "supported": true,
+                  "issues": [],
+                  "evidence": [
+                    {
+                      "sourceId": "self",
+                      "quote": "약속한 날 문 앞에서 오래 기다렸다. 서운함을 숨기지만 왜 오지 않았는지 듣고 싶어 한다. 그날 이후 해마다 약속한 날이면 가게 불을 늦게까지 켜 두지만, 그 이유를 누구에게도 말하지 않는다."
+                    },
+                    {
+                      "sourceId": "opening",
+                      "quote": "문에 달린 종이 울리자 계산대 뒤의 빵집 주인이 고개를 들었다. 반가운 얼굴이었지만 표정은 금세 굳었다."
+                    }
+                  ],
+                  "method": "model-review"
+                },
+                "dialogue": {
+                  "mode": "disclose",
+                  "phase": "clarify",
+                  "policy": "free",
+                  "responseOrigin": "model",
+                  "externalEventsCreated": false
+                }
+              },
+              {
+                "id": "r2_t3",
+                "round": 1,
+                "actorId": "sibling",
+                "name": "주인의 동생",
+                "say": "형이 그날 늦게까지 문 앞에 서 있었던 걸 보고, 그 사람을 보고 싶어 했을지도 몰라요. 그런데 그 사람이 왜 안 왔는지… 궁금해요.",
+                "action": "진열대를 정리하며 주인의 눈치를 살핀다.",
+                "kind": "generated-roleplay",
+                "physicalOutcomeVerified": false,
+                "grounding": {
+                  "supported": true,
+                  "issues": [],
+                  "evidence": [
+                    {
+                      "sourceId": "self",
+                      "quote": "그날 밤 형이 가게 문을 닫은 뒤에도 비를 맞으며 늦게까지 문 앞에 서 있었던 것을 지켜봤다."
+                    },
+                    {
+                      "sourceId": "self",
+                      "quote": "방문자가 아무 일 없었다는 듯 굴면 그 일을 꺼내 따지려 한다."
+                    },
+                    {
+                      "sourceId": "opening",
+                      "quote": "계산대 뒤의 빵집 주인이 고개를 들었다. 반가운 얼굴이었지만 표정은 금세 굳었다."
+                    },
+                    {
+                      "sourceId": "r2_t2",
+                      "quote": "계산대 뒤에서 천천히 몸을 앞으로 숙이며 방문자를 바라본다."
+                    }
+                  ],
+                  "method": "model-review"
+                },
+                "dialogue": {
+                  "mode": "disclose",
+                  "phase": "clarify",
+                  "policy": "free",
+                  "responseOrigin": "model",
+                  "externalEventsCreated": false
+                }
+              },
+              {
+                "id": "r2_t4",
+                "round": 2,
+                "actorId": "player",
+                "name": "플레이어",
+                "say": "저는… 그날 가족이 갑자기 병원에 입원해서 연락할 시간이 없었어요. 변명처럼 들릴까 봐 오래 말하지 못했죠.",
+                "action": "손을 어깨 위로 올리며 눈을 피하며 말한다.",
+                "kind": "generated-roleplay",
+                "physicalOutcomeVerified": false,
+                "grounding": {
+                  "supported": true,
+                  "issues": [],
+                  "evidence": [
+                    {
+                      "sourceId": "self",
+                      "quote": "그날 가족이 갑자기 병원에 입원해 연락할 겨를이 없었다. 변명처럼 들릴까 봐 오래 말하지 못했다."
+                    },
+                    {
+                      "sourceId": "r2_t1",
+                      "quote": "약속한 날 오지 못한 사정을 솔직하게 털어놓는다."
+                    },
+                    {
+                      "sourceId": "event_heard-reason",
+                      "quote": "빵집 주인은 방문자가 약속한 날 오지 못한 사정이 있었다는 것을 들었다."
+                    }
+                  ],
+                  "method": "model-review"
+                },
+                "dialogue": {
+                  "mode": "disclose",
+                  "phase": "conditions",
+                  "policy": "free",
+                  "responseOrigin": "model",
+                  "externalEventsCreated": false
+                }
+              },
+              {
+                "id": "r2_t5",
+                "round": 2,
+                "actorId": "owner",
+                "name": "빵집 주인",
+                "say": "어릴 적 가족이랑 여기서 떠들던 게 생각나요? 그날도 빵집 문을 두드리는 소리가 들렸는데, 그때는 늘 기대감이었죠.",
+                "action": "계산대 뒤에서 잠시 멈칫한 뒤, 가게 안을 흘끔 쳐다본다.",
+                "kind": "generated-roleplay",
+                "physicalOutcomeVerified": false,
+                "grounding": {
+                  "supported": true,
+                  "issues": [],
+                  "evidence": [
+                    {
+                      "sourceId": "r2_t2",
+                      "quote": "어서 오세요. 오래 기다렸어요."
+                    },
+                    {
+                      "sourceId": "r2_t2",
+                      "quote": "그날 이후로 해마다 이 불을 켰는데, 그 이유를 누구에게도 말하지 않았어요."
+                    },
+                    {
+                      "sourceId": "r2_t3",
+                      "quote": "형이 그날 늦게까지 문 앞에 서 있었던 걸 보고, 그 사람을 보고 싶어 했을지도 몰라요."
+                    },
+                    {
+                      "sourceId": "r2_t4",
+                      "quote": "저는… 그날 가족이 갑자기 병원에 입원해서 연락할 시간이 없었어요."
+                    }
+                  ],
+                  "method": "model-review"
+                },
+                "dialogue": {
+                  "mode": "disclose",
+                  "phase": "conditions",
+                  "policy": "free",
+                  "responseOrigin": "model",
+                  "externalEventsCreated": false
+                }
+              },
+              {
+                "id": "r2_t6",
+                "round": 2,
+                "actorId": "sibling",
+                "name": "주인의 동생",
+                "say": "형이 그날 비를 맞으며 문 앞에 서 있었던 걸 제가 직접 봤어요. 그 사람을 보고 싶어 했을지도 몰라요.",
+                "action": "진열대에서 손을 뻐근하게 움직이며, 형의 눈빛을 따라 본다.",
+                "kind": "generated-roleplay",
+                "physicalOutcomeVerified": false,
+                "grounding": {
+                  "supported": true,
+                  "issues": [],
+                  "evidence": [
+                    {
+                      "sourceId": "self",
+                      "quote": "형이 상처받지 않기를 바란다. 그날 밤 형이 가게 문을 닫은 뒤에도 비를 맞으며 늦게까지 문 앞에 서 있었던 것을 지켜봤다."
+                    },
+                    {
+                      "sourceId": "r2_t3",
+                      "quote": "형이 그날 늦게까지 문 앞에 서 있었던 걸 보고, 그 사람을 보고 싶어 했을지도 몰라요."
+                    }
+                  ],
+                  "method": "model-review"
+                },
+                "dialogue": {
+                  "mode": "disclose",
+                  "phase": "conditions",
+                  "policy": "free",
+                  "responseOrigin": "model",
+                  "externalEventsCreated": false
+                }
+              },
+              {
+                "id": "r2_t7",
+                "round": 3,
+                "actorId": "player",
+                "name": "플레이어",
+                "say": "혹시… 그날 비가 왔다면, 함께 비를 맞으며 이야기라도 나누지 않았을까 생각했어요. 지금도 그 사람을 기다리고 있던 게 아닐까 해요.",
+                "action": "계산대 뒤에서 조용히 고개를 숙이며, 빵집 주인을 바라보는 눈빛이 부드러워진다.",
+                "kind": "generated-roleplay",
+                "physicalOutcomeVerified": false,
+                "grounding": {
+                  "supported": true,
+                  "issues": [],
+                  "evidence": [
+                    {
+                      "sourceId": "r2_t2",
+                      "quote": "어서 오세요. 오래 기다렸어요."
+                    },
+                    {
+                      "sourceId": "r2_t5",
+                      "quote": "그날도 빵집 문을 두드리는 소리가 들렸는데, 그때는 늘 기대감이었죠."
+                    },
+                    {
+                      "sourceId": "r2_t6",
+                      "quote": "형이 그날 비를 맞으며 문 앞에 서 있었던 걸 제가 직접 봤어요."
+                    }
+                  ],
+                  "method": "model-review"
+                },
+                "dialogue": {
+                  "mode": "disclose",
+                  "phase": "proposal",
+                  "policy": "free",
+                  "responseOrigin": "model",
+                  "externalEventsCreated": false
+                }
+              },
+              {
+                "id": "r2_t8",
+                "round": 3,
+                "actorId": "owner",
+                "name": "빵집 주인",
+                "say": "나는 그날 비가 왔다니, 그 사람을 기다리고 있었을지도 몰라요. 그 사람을 위해서라면, 이 빵집을 계속 지키고 싶었어요.",
+                "action": "계산대 뒤에서 손을 내려놓고, 눈을 깜빡이며 미소를 짓는다.",
+                "kind": "generated-roleplay",
+                "physicalOutcomeVerified": false,
+                "grounding": {
+                  "supported": true,
+                  "issues": [],
+                  "evidence": [
+                    {
+                      "sourceId": "r2_t7",
+                      "quote": "행동 주체: 플레이어\n대사: 혹시… 그날 비가 왔다면, 함께 비를 맞으며 이야기라도 나누지 않았을까 생각했어요. 지금도 그 사람을 기다리고 있던 게 아닐까 해요.\n행동/시도: 계산대 뒤에서 조용히 고개를 숙이며, 빵집 주인을 바라보는 눈빛이 부드러워진다."
+                    },
+                    {
+                      "sourceId": "r2_t5",
+                      "quote": "행동 주체: 빵집 주인\n대사: 어릴 적 가족이랑 여기서 떠들던 게 생각나요? 그날도 빵집 문을 두드리는 소리가 들렸는데, 그때는 늘 기대감이었죠.\n행동/시도: 계산대 뒤에서 잠시 멈칫한 뒤, 가게 안을 흘끔 쳐다본다."
+                    }
+                  ],
+                  "method": "model-review"
+                },
+                "dialogue": {
+                  "mode": "disclose",
+                  "phase": "proposal",
+                  "policy": "free",
+                  "responseOrigin": "model",
+                  "externalEventsCreated": false
+                }
+              },
+              {
+                "id": "r2_t9",
+                "round": 3,
+                "actorId": "sibling",
+                "name": "주인의 동생",
+                "say": "형이 그 사람을 기다리고 있었던 거라면, 그 사람을 위해서라면 이 빵집을 계속 지키고 싶었겠어요. 그런데… 그 사람을 찾을 수 있을까요?",
+                "action": "진열대에서 걸음을 옮기며, 빵집 주인을 바라보는 눈빛이 부드럽게 변한다.",
+                "kind": "generated-roleplay",
+                "physicalOutcomeVerified": false,
+                "grounding": {
+                  "supported": true,
+                  "issues": [],
+                  "evidence": [
+                    {
+                      "sourceId": "r2_t8",
+                      "quote": "나는 그날 비가 왔다니, 그 사람을 기다리고 있었을지도 몰라요. 그 사람을 위해서라면, 이 빵집을 계속 지키고 싶었어요."
+                    },
+                    {
+                      "sourceId": "r2_t7",
+                      "quote": "혹시… 그날 비가 왔다면, 함께 비를 맞으며 이야기라도 나누지 않았을까 생각했어요. 지금도 그 사람을 기다리고 있던 게 아닐까 해요."
+                    }
+                  ],
+                  "method": "model-review"
+                },
+                "dialogue": {
+                  "mode": "disclose",
+                  "phase": "proposal",
+                  "policy": "free",
+                  "responseOrigin": "model",
+                  "externalEventsCreated": false
+                }
+              }
+            ],
+            "events": [
+              {
+                "id": "event_heard-reason",
+                "ruleId": "heard-reason",
+                "round": 1,
+                "afterTurnId": "r2_t3",
+                "fact": "빵집 주인은 방문자가 약속한 날 오지 못한 사정이 있었다는 것을 들었다.",
+                "kind": "author-approved",
+                "requires": []
+              }
+            ],
+            "rejectedDrafts": [],
+            "canonicalFacts": [
+              {
+                "id": "world",
+                "text": "작은 골목의 빵집. 방문자와 빵집 주인은 오래전 문을 닫는 날 빵집 앞에서 다시 만나기로 약속했지만, 방문자는 그날 나타나지 않았다. 몇 해 만에 방문자가 비를 피해 빵집에 들어왔다."
+              },
+              {
+                "id": "opening",
+                "text": "문에 달린 종이 울리자 계산대 뒤의 빵집 주인이 고개를 들었다. 반가운 얼굴이었지만 표정은 금세 굳었다. 진열대를 정리하던 주인의 동생도 손을 멈췄다."
+              },
+              {
+                "id": "event_heard-reason",
+                "text": "빵집 주인은 방문자가 약속한 날 오지 못한 사정이 있었다는 것을 들었다."
+              }
+            ]
+          }
+        ],
+        "completedAt": "2026-12-17T02:08:07.228Z"
+      }
+    },
+    {
+      "choiceId": "avoid",
+      "batch": {
+        "format": "worldweaver.story-batch",
+        "version": "1.0",
+        "engineVersion": "0.5.0",
+        "input": {
+          "format": "worldweaver.story-input",
+          "version": "1.0",
+          "plot": {
+            "title": "비 오는 날의 약속",
+            "premise": "작은 골목의 빵집. 방문자와 빵집 주인은 오래전 문을 닫는 날 빵집 앞에서 다시 만나기로 약속했지만, 방문자는 그날 나타나지 않았다. 몇 해 만에 방문자가 비를 피해 빵집에 들어왔다.",
+            "narrator": "",
+            "opening": "문에 달린 종이 울리자 계산대 뒤의 빵집 주인이 고개를 들었다. 반가운 얼굴이었지만 표정은 금세 굳었다. 진열대를 정리하던 주인의 동생도 손을 멈췄다.",
+            "characters": [
+              {
+                "id": "owner",
+                "name": "빵집 주인",
+                "description": "골목 빵집을 지켜 온 주인. 약속한 날 문 앞에서 오래 기다렸다. 서운함을 숨기지만 왜 오지 않았는지 듣고 싶어 한다. 그날 이후 해마다 약속한 날이면 가게 불을 늦게까지 켜 두지만, 그 이유를 누구에게도 말하지 않는다."
+              },
+              {
+                "id": "sibling",
+                "name": "주인의 동생",
+                "description": "빵집 일을 돕는 주인의 동생. 그날 기다리던 형을 기억해 방문자에게 경계심이 있다. 형이 상처받지 않기를 바란다. 그날 밤 형이 가게 문을 닫은 뒤에도 비를 맞으며 늦게까지 문 앞에 서 있었던 것을 지켜봤다. 방문자가 아무 일 없었다는 듯 굴면 그 일을 꺼내 따지려 한다."
+              }
+            ]
+          },
+          "player": {
+            "role": "몇 해 만에 골목으로 돌아온 오랜 친구",
+            "goal": "약속에 오지 못한 일을 풀고 다시 가까워진다",
+            "style": "cooperative"
+          },
+          "runs": 2,
+          "rounds": 3,
+          "seed": 23,
+          "provider": {
+            "kind": "ollama",
+            "model": "qwen3:8b"
+          },
+          "dialogue": "free"
+        },
+        "generation": {
+          "temperature": 0.8,
+          "num_predict": 512,
+          "qwen3Thinking": false,
+          "dialoguePolicy": "free-reviewed-v1",
+          "optionOrder": "seeded-shuffle",
+          "groundingPolicy": "model-review-with-bounded-fallback"
+        },
+        "startedAt": "2026-12-17T02:08:07.228Z",
+        "status": "complete",
+        "runs": [
+          {
+            "id": "run_1",
+            "seed": 23,
+            "status": "complete",
+            "turns": [
+              {
+                "id": "r1_t1",
+                "round": 1,
+                "actorId": "player",
+                "name": "플레이어",
+                "say": "",
+                "action": "사정은 말하지 않고 빵 한 봉지를 고르며 안부만 묻는다.",
+                "kind": "user-choice",
+                "physicalOutcomeVerified": false
+              },
+              {
+                "id": "r1_t2",
+                "round": 1,
+                "actorId": "owner",
+                "name": "빵집 주인",
+                "say": "오랜만이야. 왜 이때 갑자기 찾아왔어?",
+                "action": "계산대 뒤에서 어깨를 으쓱이며 바라 본다.",
+                "kind": "generated-roleplay",
+                "physicalOutcomeVerified": false,
+                "grounding": {
+                  "supported": true,
+                  "issues": [],
+                  "evidence": [
+                    {
+                      "sourceId": "r1_t1",
+                      "quote": "행동 주체: 플레이어\n대사: \n행동/시도: 사정은 말하지 않고 빵 한 봉지를 고르며 안부만 묻는다."
+                    },
+                    {
+                      "sourceId": "opening",
+                      "quote": "문에 달린 종이 울리자 계산대 뒤의 빵집 주인이 고개를 들었다. 반가운 얼굴이었지만 표정은 금세 굳었다."
+                    }
+                  ],
+                  "method": "model-review"
+                },
+                "dialogue": {
+                  "mode": "discuss",
+                  "phase": "clarify",
+                  "policy": "free",
+                  "responseOrigin": "model",
+                  "externalEventsCreated": false
+                }
+              },
+              {
+                "id": "r1_t3",
+                "round": 1,
+                "actorId": "sibling",
+                "name": "주인의 동생",
+                "say": "형이 그날 늦게까지 문 앞에 서 있었던 걸 알아. 왜 그런지 말해줘.",
+                "action": "계산대 쪽으로 걸으며 형의 눈을 의식적으로 바라본다.",
+                "kind": "generated-roleplay",
+                "physicalOutcomeVerified": false,
+                "grounding": {
+                  "supported": true,
+                  "issues": [],
+                  "evidence": [
+                    {
+                      "sourceId": "self",
+                      "quote": "그날 밤 형이 가게 문을 닫은 뒤에도 비를 맞으며 늦게까지 문 앞에 서 있었던 것을 지켜봤다."
+                    },
+                    {
+                      "sourceId": "r1_t2",
+                      "quote": "행동/시도: 계산대 뒤에서 어깨를 으쓱이며 바라 본다."
+                    }
+                  ],
+                  "method": "model-review"
+                },
+                "dialogue": {
+                  "mode": "discuss",
+                  "phase": "clarify",
+                  "policy": "free",
+                  "responseOrigin": "model",
+                  "externalEventsCreated": false
+                }
+              },
+              {
+                "id": "r1_t4",
+                "round": 2,
+                "actorId": "player",
+                "name": "플레이어",
+                "say": "그날은 비가 너무 많이 오는 줄 알았어. 그래서 늦게까지 기다렸는데, 너는 왜 안 왔어?",
+                "action": "한 손으로 빵봉지를 꼭잡고, 다른 손으로 옷자락을 잡아당긴다.",
+                "kind": "generated-roleplay",
+                "physicalOutcomeVerified": false,
+                "grounding": {
+                  "supported": true,
+                  "issues": [],
+                  "evidence": [
+                    {
+                      "sourceId": "r1_t1",
+                      "quote": "행동 주체: 플레이어\n대사: \n행동/시도: 사정은 말하지 않고 빵 한 봉지를 고르며 안부만 묻는다."
+                    },
+                    {
+                      "sourceId": "r1_t2",
+                      "quote": "행동 주체: 빵집 주인\n대사: 오랜만이야. 왜 이때 갑자기 찾아왔어?\n행동/시도: 계산대 뒤에서 어깨를 으쓱이며 바라 본다."
+                    }
+                  ],
+                  "method": "model-review"
+                },
+                "dialogue": {
+                  "mode": "discuss",
+                  "phase": "conditions",
+                  "policy": "free",
+                  "responseOrigin": "model",
+                  "externalEventsCreated": false
+                }
+              },
+              {
+                "id": "r1_t5",
+                "round": 2,
+                "actorId": "owner",
+                "name": "빵집 주인",
+                "say": "비가 너무 오는 줄 알았어? 그런데 나도 그날 늦게까지 기다렸었는데... 왜 나만 기다렸어?",
+                "action": "계산대에서 일어나며 손수건으로 눈을 가리고 한숨을 쉬는 자세를 취한다.",
+                "kind": "generated-roleplay",
+                "physicalOutcomeVerified": false,
+                "grounding": {
+                  "supported": true,
+                  "issues": [],
+                  "evidence": [
+                    {
+                      "sourceId": "r1_t4",
+                      "quote": "그날은 비가 너무 많이 오는 줄 알았어. 그래서 늦게까지 기다렸는데, 너는 왜 안 왔어?"
+                    },
+                    {
+                      "sourceId": "self",
+                      "quote": "약속한 날 문 앞에서 오래 기다렸다."
+                    }
+                  ],
+                  "method": "model-review"
+                },
+                "dialogue": {
+                  "mode": "discuss",
+                  "phase": "conditions",
+                  "policy": "free",
+                  "responseOrigin": "model",
+                  "externalEventsCreated": false
+                }
+              },
+              {
+                "id": "r1_t6",
+                "round": 2,
+                "actorId": "sibling",
+                "name": "주인의 동생",
+                "say": "형이 그날 문을 닫은 뒤에도 비를 맞으며 서 있었던 건 알고 있어. 그런데 네가 왜 그날 안 왔어?",
+                "action": "계산대에서 한 걸음 나가며 방문자의 눈을 바라보며 조심스럽게 묻는다.",
+                "kind": "generated-roleplay",
+                "physicalOutcomeVerified": false,
+                "grounding": {
+                  "supported": true,
+                  "issues": [],
+                  "evidence": [
+                    {
+                      "sourceId": "r1_t3",
+                      "quote": "형이 그날 늦게까지 문 앞에 서 있었던 걸 알아. 왜 그런지 말해줘."
+                    }
+                  ],
+                  "method": "model-review"
+                },
+                "dialogue": {
+                  "mode": "discuss",
+                  "phase": "conditions",
+                  "policy": "free",
+                  "responseOrigin": "model",
+                  "externalEventsCreated": false
+                }
+              },
+              {
+                "id": "r1_t7",
+                "round": 3,
+                "actorId": "player",
+                "name": "플레이어",
+                "say": "비가 너무 오는 줄 알았어. 그래서 늦게까지 기다렸는데, 너는 왜 그날 안 왔어?",
+                "action": "한 손으로 빵봉지를 꼭잡고, 다른 손으로 옷자락을 잡아당긴다.",
+                "kind": "generated-roleplay",
+                "physicalOutcomeVerified": false,
+                "grounding": {
+                  "supported": true,
+                  "issues": [],
+                  "evidence": [
+                    {
+                      "sourceId": "r1_t4",
+                      "quote": "그날은 비가 너무 많이 오는 줄 알았어. 그래서 늦게까지 기다렸는데, 너는 왜 안 왔어?"
+                    }
+                  ],
+                  "method": "model-review"
+                },
+                "dialogue": {
+                  "mode": "discuss",
+                  "phase": "proposal",
+                  "policy": "free",
+                  "responseOrigin": "model",
+                  "externalEventsCreated": false
+                },
+                "qualityRetry": true,
+                "qualityWarnings": [
+                  "반복 응답: 재요청 후에도 동일 대사·행동이 남았습니다."
+                ]
+              },
+              {
+                "id": "r1_t8",
+                "round": 3,
+                "actorId": "owner",
+                "name": "빵집 주인",
+                "say": "나는 그날 비를 피하려고 이곳에 왔지만, 너는 약속을 지키기 위해 기다렸잖아. 나만 기다렸다고 생각했어.",
+                "action": "빵봉지를 내려놓고, 손끝으로 눈을 가리며 고개를 숙인다.",
+                "kind": "generated-roleplay",
+                "physicalOutcomeVerified": false,
+                "grounding": {
+                  "supported": true,
+                  "issues": [],
+                  "evidence": [
+                    {
+                      "sourceId": "r1_t5",
+                      "quote": "비가 너무 오는 줄 알았어? 그런데 나도 그날 늦게까지 기다렸었는데... 왜 나만 기다렸어?"
+                    },
+                    {
+                      "sourceId": "r1_t6",
+                      "quote": "형이 그날 문을 닫은 뒤에도 비를 맞으며 서 있었던 건 알고 있어. 그런데 네가 왜 그날 안 왔어?"
+                    }
+                  ],
+                  "method": "model-review"
+                },
+                "dialogue": {
+                  "mode": "discuss",
+                  "phase": "proposal",
+                  "policy": "free",
+                  "responseOrigin": "model",
+                  "externalEventsCreated": false
+                },
+                "qualityRetry": true,
+                "qualityWarnings": []
+              },
+              {
+                "id": "r1_t9",
+                "round": 3,
+                "actorId": "sibling",
+                "name": "주인의 동생",
+                "say": "형이 그날 문 앞에 서 있는 걸 지켜봤어. 비가 멈추기 전까지 계속 서 있었는데, 그때야말로 나도 그날 밤 형을 기다렸어야 했겠지.",
+                "action": "계산대에서 한 걸음 물러나며 방문자의 눈을 피하지 않고 바라본다.",
+                "kind": "generated-roleplay",
+                "physicalOutcomeVerified": false,
+                "grounding": {
+                  "supported": true,
+                  "issues": [],
+                  "evidence": [
+                    {
+                      "sourceId": "r1_t6",
+                      "quote": "형이 그날 문을 닫은 뒤에도 비를 맞으며 서 있었던 건 알고 있어."
+                    }
+                  ],
+                  "method": "model-review"
+                },
+                "dialogue": {
+                  "mode": "discuss",
+                  "phase": "proposal",
+                  "policy": "free",
+                  "responseOrigin": "model",
+                  "externalEventsCreated": false
+                }
+              }
+            ],
+            "events": [],
+            "rejectedDrafts": [],
+            "canonicalFacts": [
+              {
+                "id": "world",
+                "text": "작은 골목의 빵집. 방문자와 빵집 주인은 오래전 문을 닫는 날 빵집 앞에서 다시 만나기로 약속했지만, 방문자는 그날 나타나지 않았다. 몇 해 만에 방문자가 비를 피해 빵집에 들어왔다."
+              },
+              {
+                "id": "opening",
+                "text": "문에 달린 종이 울리자 계산대 뒤의 빵집 주인이 고개를 들었다. 반가운 얼굴이었지만 표정은 금세 굳었다. 진열대를 정리하던 주인의 동생도 손을 멈췄다."
+              }
+            ]
+          },
+          {
+            "id": "run_2",
+            "seed": 24,
+            "status": "complete",
+            "turns": [
+              {
+                "id": "r2_t1",
+                "round": 1,
+                "actorId": "player",
+                "name": "플레이어",
+                "say": "",
+                "action": "사정은 말하지 않고 빵 한 봉지를 고르며 안부만 묻는다.",
+                "kind": "user-choice",
+                "physicalOutcomeVerified": false
+              },
+              {
+                "id": "r2_t2",
+                "round": 1,
+                "actorId": "owner",
+                "name": "빵집 주인",
+                "say": "몇 해 만에 다시 보네. 안 계셨다던 줄 알았는데...",
+                "action": "손에 들고 있던 빵을 잠시 들고 빵집 안을 내다보는 듯하다.",
+                "kind": "generated-roleplay",
+                "physicalOutcomeVerified": false,
+                "grounding": {
+                  "supported": true,
+                  "issues": [],
+                  "evidence": [
+                    {
+                      "sourceId": "r2_t1",
+                      "quote": "행동 주체: 플레이어\n대사: \n행동/시도: 사정은 말하지 않고 빵 한 봉지를 고르며 안부만 묻는다."
+                    },
+                    {
+                      "sourceId": "opening",
+                      "quote": "문에 달린 종이 울리자 계산대 뒤의 빵집 주인이 고개를 들었다. 반가운 얼굴이었지만 표정은 금세 굳었다."
+                    },
+                    {
+                      "sourceId": "self",
+                      "quote": "골목 빵집을 지켜 온 주인. 약속한 날 문 앞에서 오래 기다렸다. 서운함을 숨기지만 왜 오지 않았는지 듣고 싶어 한다."
+                    }
+                  ],
+                  "method": "model-review"
+                },
+                "dialogue": {
+                  "mode": "discuss",
+                  "phase": "clarify",
+                  "policy": "free",
+                  "responseOrigin": "model",
+                  "externalEventsCreated": false
+                }
+              },
+              {
+                "id": "r2_t3",
+                "round": 1,
+                "actorId": "sibling",
+                "name": "주인의 동생",
+                "say": "형이 기다리던 사람을 놓치셨다던가요? 비가 오는 걸 알아가셨으면서도...",
+                "action": "계산대 쪽으로 몸을 기울이며 낮은 목소리로 말한다.",
+                "kind": "generated-roleplay",
+                "physicalOutcomeVerified": false,
+                "grounding": {
+                  "supported": true,
+                  "issues": [],
+                  "evidence": [
+                    {
+                      "sourceId": "r2_t2",
+                      "quote": "안 계셨다던 줄 알았는데..."
+                    },
+                    {
+                      "sourceId": "self",
+                      "quote": "형이 상처받지 않기를 바란다."
+                    },
+                    {
+                      "sourceId": "self",
+                      "quote": "그날 밤 형이 가게 문을 닫은 뒤에도 비를 맞으며 늦게까지 문 앞에 서 있었던 것을 지켜봤다."
+                    }
+                  ],
+                  "method": "model-review"
+                },
+                "dialogue": {
+                  "mode": "discuss",
+                  "phase": "clarify",
+                  "policy": "free",
+                  "responseOrigin": "model",
+                  "externalEventsCreated": false
+                }
+              },
+              {
+                "id": "r2_t4",
+                "round": 2,
+                "actorId": "player",
+                "name": "플레이어",
+                "say": "비가 와서 늦었지만, 오랜만에 뵙다니 기분이 좋은 게 보인다. 그때는 왜 안 오셨었지?",
+                "action": "빵을 들고 계산대로 다가가며 부드럽게 웃는다.",
+                "kind": "generated-roleplay",
+                "physicalOutcomeVerified": false,
+                "grounding": {
+                  "supported": true,
+                  "issues": [],
+                  "evidence": [
+                    {
+                      "sourceId": "r2_t2",
+                      "quote": "몇 해 만에 다시 보네. 안 계셨다던 줄 알았는데..."
+                    },
+                    {
+                      "sourceId": "r2_t1",
+                      "quote": "행동/시도: 사정은 말하지 않고 빵 한 봉지를 고르며 안부만 묻는다."
+                    },
+                    {
+                      "sourceId": "r2_t3",
+                      "quote": "형이 기다리던 사람을 놓치셨다던가요? 비가 오는 걸 알아가셨으면서도..."
+                    }
+                  ],
+                  "method": "model-review"
+                },
+                "dialogue": {
+                  "mode": "discuss",
+                  "phase": "conditions",
+                  "policy": "free",
+                  "responseOrigin": "model",
+                  "externalEventsCreated": false
+                }
+              },
+              {
+                "id": "r2_t5",
+                "round": 2,
+                "actorId": "owner",
+                "name": "빵집 주인",
+                "say": "그날은 비가 너무 심해서 길을 잃었는데... 그보다 더 중요한 건, 너는 왜 그날만 기다렸던 거야?",
+                "action": "손에 든 빵을 잠시 멈추고, 눈을 가늘게 뜬다.",
+                "kind": "generated-roleplay",
+                "physicalOutcomeVerified": false,
+                "grounding": {
+                  "supported": true,
+                  "issues": [],
+                  "evidence": [
+                    {
+                      "sourceId": "r2_t4",
+                      "quote": "비가 와서 늦었지만, 오랜만에 뵙다니 기분이 좋은 게 보인다. 그때는 왜 안 오셨었지?"
+                    },
+                    {
+                      "sourceId": "r2_t2",
+                      "quote": "몇 해 만에 다시 보네. 안 계셨다던 줄 알았는데..."
+                    }
+                  ],
+                  "method": "model-review"
+                },
+                "dialogue": {
+                  "mode": "discuss",
+                  "phase": "conditions",
+                  "policy": "free",
+                  "responseOrigin": "model",
+                  "externalEventsCreated": false
+                }
+              },
+              {
+                "id": "r2_t6",
+                "round": 2,
+                "actorId": "sibling",
+                "name": "주인의 동생",
+                "say": "형이 그날 밤 문 앞에 서서 비를 맞았다는 걸 알아. 그 사람을 잊으려는 거야?",
+                "action": "계산대에서 걸음 걸이를 멈추고, 주인의 눈을 힐끗 바라보는 듯하다.",
+                "kind": "generated-roleplay",
+                "physicalOutcomeVerified": false,
+                "grounding": {
+                  "supported": true,
+                  "issues": [],
+                  "evidence": [
+                    {
+                      "sourceId": "self",
+                      "quote": "그날 밤 형이 가게 문을 닫은 뒤에도 비를 맞으며 늦게까지 문 앞에 서 있었던 것을 지켜봤다."
+                    },
+                    {
+                      "sourceId": "self",
+                      "quote": "방문자가 아무 일 없었다는 듯 굴면 그 일을 꺼내 따지려 한다."
+                    }
+                  ],
+                  "method": "model-review"
+                },
+                "dialogue": {
+                  "mode": "discuss",
+                  "phase": "conditions",
+                  "policy": "free",
+                  "responseOrigin": "model",
+                  "externalEventsCreated": false
+                }
+              },
+              {
+                "id": "r2_t7",
+                "round": 3,
+                "actorId": "player",
+                "name": "플레이어",
+                "say": "사실은 그날 그 사람을 만나기 위해 준비를 했었는데, 결국 못 왔던 게 안타까웠어요. 지금은 그때의 마음을 잊지 않고, 다시 이렇게 만난 게 기특해요.",
+                "action": "빵을 계산대에 올리며, 눈가에 미소를 지어 보인다.",
+                "kind": "generated-roleplay",
+                "physicalOutcomeVerified": false,
+                "grounding": {
+                  "supported": true,
+                  "issues": [],
+                  "evidence": [
+                    {
+                      "sourceId": "r2_t4",
+                      "quote": "비가 와서 늦었지만, 오랜만에 뵙다니 기분이 좋은 게 보인다. 그때는 왜 안 오셨었지?"
+                    },
+                    {
+                      "sourceId": "r2_t5",
+                      "quote": "그날은 비가 너무 심해서 길을 잃었는데... 그보다 더 중요한 건, 너는 왜 그날만 기다렸던 거야?"
+                    },
+                    {
+                      "sourceId": "r2_t6",
+                      "quote": "형이 그날 밤 문 앞에 서서 비를 맞았다는 걸 알아. 그 사람을 잊으려는 거야?"
+                    }
+                  ],
+                  "method": "model-review"
+                },
+                "dialogue": {
+                  "mode": "discuss",
+                  "phase": "proposal",
+                  "policy": "free",
+                  "responseOrigin": "model",
+                  "externalEventsCreated": false
+                }
+              },
+              {
+                "id": "r2_t8",
+                "round": 3,
+                "actorId": "owner",
+                "name": "빵집 주인",
+                "say": "아, 그 사람을 잊지 않았다니... 그날 비를 피해 문을 닫았을 때, 네가 안 온 게 마음이 너무 허전했어. 오늘 이렇게 다시 만났으니, 그날의 기약을 다시 시작할 수 있을까?",
+                "action": "계산대에서 가벼운 목소리로 말하며, 빵을 한쪽으로 밀어 넣는다.",
+                "kind": "generated-roleplay",
+                "physicalOutcomeVerified": false,
+                "grounding": {
+                  "supported": true,
+                  "issues": [],
+                  "evidence": [
+                    {
+                      "sourceId": "r2_t7",
+                      "quote": "빵을 계산대에 올리며, 눈가에 미소를 지어 보인다."
+                    },
+                    {
+                      "sourceId": "r2_t5",
+                      "quote": "손에 든 빵을 잠시 멈추고, 눈을 가늘게 뜬다."
+                    },
+                    {
+                      "sourceId": "r2_t2",
+                      "quote": "손에 들고 있던 빵을 잠시 들고 빵집 안을 내다보는 듯하다."
+                    }
+                  ],
+                  "method": "model-review"
+                },
+                "dialogue": {
+                  "mode": "discuss",
+                  "phase": "proposal",
+                  "policy": "free",
+                  "responseOrigin": "model",
+                  "externalEventsCreated": false
+                }
+              },
+              {
+                "id": "r2_t9",
+                "round": 3,
+                "actorId": "sibling",
+                "name": "주인의 동생",
+                "say": "형이 그 사람을 기다리던 날, 비를 맞으며 문 앞에 서 있었던 건 너도 알고 있어. 그 사람을 잊으려는 거야?",
+                "action": "계산대에서 걸음 걸이를 멈추고, 주인의 눈을 힐끗 바라보는 듯하다.",
+                "kind": "generated-roleplay",
+                "physicalOutcomeVerified": false,
+                "grounding": {
+                  "supported": true,
+                  "issues": [],
+                  "evidence": [
+                    {
+                      "sourceId": "r2_t6",
+                      "quote": "형이 그날 밤 문 앞에 서서 비를 맞았다는 걸 알아. 그 사람을 잊으려는 거야?"
+                    },
+                    {
+                      "sourceId": "self",
+                      "quote": "그날 밤 형이 가게 문을 닫은 뒤에도 비를 맞으며 늦게까지 문 앞에 서 있었던 것을 지켜봤다."
+                    }
+                  ],
+                  "method": "model-review"
+                },
+                "dialogue": {
+                  "mode": "discuss",
+                  "phase": "proposal",
+                  "policy": "free",
+                  "responseOrigin": "model",
+                  "externalEventsCreated": false
+                }
+              }
+            ],
+            "events": [],
+            "rejectedDrafts": [
+              {
+                "actorId": "sibling",
+                "round": 3,
+                "candidate": {
+                  "say": "형이 그 사람을 기다리던 건 내가 알고 있어. 그런데 오늘 이 자리에서 그 사람을 떠올리지 마. 비가 멈춘 지금, 우리끼리 좀 이야기해볼까?",
+                  "action": "계산대에서 한 걸음 뒤로 물러서며, 주인의 얼굴을 응시한다."
+                },
+                "review": {
+                  "supported": false,
+                  "issues": [
+                    "검수 응답 확인 실패: 사실 검증 승인에 유효한 근거가 없습니다."
+                  ],
+                  "evidence": [],
+                  "method": "model-review"
+                }
+              }
+            ],
+            "canonicalFacts": [
+              {
+                "id": "world",
+                "text": "작은 골목의 빵집. 방문자와 빵집 주인은 오래전 문을 닫는 날 빵집 앞에서 다시 만나기로 약속했지만, 방문자는 그날 나타나지 않았다. 몇 해 만에 방문자가 비를 피해 빵집에 들어왔다."
+              },
+              {
+                "id": "opening",
+                "text": "문에 달린 종이 울리자 계산대 뒤의 빵집 주인이 고개를 들었다. 반가운 얼굴이었지만 표정은 금세 굳었다. 진열대를 정리하던 주인의 동생도 손을 멈췄다."
+              }
+            ]
+          }
+        ],
+        "completedAt": "2026-12-17T02:09:26.196Z"
+      }
+    }
+  ],
+  "queue": [
+    {
+      "choiceId": "confess",
+      "status": "complete"
+    },
+    {
+      "choiceId": "avoid",
+      "status": "complete"
+    }
+  ],
+  "completedAt": "2026-12-17T02:09:26.196Z"
+}

@@ -1,0 +1,60 @@
+{
+  "format": "worldweaver.branch-input",
+  "version": "1.0",
+  "story": {
+    "format": "worldweaver.story-input",
+    "version": "1.0",
+    "plot": {
+      "title": "비 오는 날의 약속",
+      "premise": "작은 골목의 빵집. 방문자와 빵집 주인은 오래전 문을 닫는 날 빵집 앞에서 다시 만나기로 약속했지만, 방문자는 그날 나타나지 않았다. 몇 해 만에 방문자가 비를 피해 빵집에 들어왔다.",
+      "narrator": "",
+      "opening": "문에 달린 종이 울리자 계산대 뒤의 빵집 주인이 고개를 들었다. 반가운 얼굴이었지만 표정은 금세 굳었다. 진열대를 정리하던 주인의 동생도 손을 멈췄다.",
+      "characters": [
+        {
+          "id": "owner",
+          "name": "빵집 주인",
+          "description": "골목 빵집을 지켜 온 주인. 약속한 날 문 앞에서 오래 기다렸다. 서운함을 숨기지만 왜 오지 않았는지 듣고 싶어 한다."
+        },
+        {
+          "id": "sibling",
+          "name": "주인의 동생",
+          "description": "빵집 일을 돕는 주인의 동생. 그날 기다리던 형을 기억해 방문자에게 경계심이 있다. 형이 상처받지 않기를 바란다."
+        }
+      ]
+    },
+    "player": {
+      "role": "몇 해 만에 골목으로 돌아온 오랜 친구",
+      "goal": "약속에 오지 못한 일을 풀고 다시 가까워진다",
+      "style": "cooperative"
+    },
+    "runs": 2,
+    "rounds": 3,
+    "seed": 23,
+    "provider": {
+      "kind": "ollama",
+      "model": "qwen3:8b"
+    },
+    "dialogue": "free"
+  },
+  "choices": [
+    {
+      "id": "confess",
+      "action": "약속한 날 오지 못한 사정을 솔직하게 털어놓는다.",
+      "privateIntent": "그날 가족이 갑자기 병원에 입원해 연락할 겨를이 없었다. 변명처럼 들릴까 봐 오래 말하지 못했다."
+    },
+    {
+      "id": "avoid",
+      "action": "사정은 말하지 않고 빵 한 봉지를 고르며 안부만 묻는다.",
+      "privateIntent": "사정을 말하면 동정을 받는 것 같아 아직 꺼내고 싶지 않다. 먼저 분위기를 살피고 싶다."
+    }
+  ],
+  "eventRules": [
+    {
+      "id": "heard-reason",
+      "choiceId": "confess",
+      "afterRound": 1,
+      "requires": [],
+      "fact": "빵집 주인은 방문자가 약속한 날 오지 못한 사정이 있었다는 것을 들었다."
+    }
+  ]
+}

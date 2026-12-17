@@ -14,6 +14,19 @@
 
 목표는 이야기를 대신 써 주는 것이 아니라, 크리에이터가 **"이 선택은 갈등이 살아나네" / "이 선택은 전개가 밋밋하니 설정을 고쳐야겠다"**를 빠르게 판단하도록 돕는 것입니다. 더 재미있는 선택지를 만드는 것이 결국 플레이어의 재미로 이어진다고 보았습니다.
 
+실제로 이렇게 썼습니다. 예제 로맨스 플롯을 돌려 보니 '회피' 선택에서 동생 인물의 경계심이 장면을 만들지 못하고 같은 말만 되풀이했습니다. 동생이 그날 본 일을 설정에 한 문장 더하고 같은 시드로 다시 돌리자, 동생이 방문자를 추궁하는 장면이 생겼습니다. → [시연 사례](docs/demo-case.md)
+
+## 바로 보기 (Ollama 없이)
+
+실제 qwen3:8b로 만든 결과 파일을 함께 넣어 두었습니다. 확장만 설치하면 Ollama 없이 분기 지도와 원문을 볼 수 있습니다.
+
+1. 아래 [설치](#설치)의 **1. 확장 로드**만 합니다. Ollama는 필요 없습니다.
+2. Chrome 주소창에 `chrome-extension://<확장 ID>/branch.html`을 엽니다(확장 ID는 `chrome://extensions`에 표시됩니다).
+3. **입력 또는 저장한 비교 결과**에서 `examples/demo/before.json`을 고릅니다. 고친 뒤 결과는 `examples/demo/after.json`입니다.
+4. 분기 지도에서 선택 → 실행 → 턴을 눌러 원문을 읽습니다. ⚠는 반복 경고, "모델 검수"는 보장이 아니라는 표시입니다.
+
+두 파일의 차이는 인물 설정 두 문장뿐입니다. 무엇을 발견하고 고쳤는지는 [시연 사례](docs/demo-case.md)에 있습니다.
+
 ## 주요 기능
 
 | 기능 | 설명 |
@@ -23,7 +36,9 @@
 | 분기 지도 | 선택 → 실행 → 라운드별 행동 트리. 노드를 누르면 해당 실행의 원문 표시 |
 | 관심 가지 이어보기 | 마음에 드는 실행의 끝에서 다음 선택을 넣어 더 진행. 부모 기록을 문맥으로 이어받고, 자식 가지는 부모 아래에 표시(최대 3단계) |
 | 작성자 승인 사건 | "선택 A의 2라운드 뒤에는 이 사건이 일어난다"처럼 작성자가 허용한 결과만 확정 사실로 반영 |
-| 설정 엄격 모드 | 설정에 없는 사실을 만들어낸 응답은 격리 후 한 번 재작성, 다시 위반하면 중단 |
+| 대화 방식 | **제한 대화**(기본): 선택에 근거한 대화 후보 중에서 고르고, 반복 실행마다 후보 순서를 시드별로 바꿉니다. **자유 대화**: 모델이 직접 쓰고 턴마다 모델 검수를 거칩니다. 두 번 거절되면 허용 후보로 대체합니다. 어느 쪽이든 AI 대사는 확정 사실이 되지 않습니다 |
+| 시나리오 프로젝트 | 같은 플롯에서 시작 상황이 다른 시나리오 1~3개를 만들고 고른 것만 실행 |
+| 장면 요약·지도 필터 | 실행마다 모델 요약(근거 턴 링크, 확정 아님), 선택·상태별 필터와 접기 |
 | 저장·재실행 | 입력·결과 JSON 저장/불러오기, 같은 실행기를 Node CLI로 재실행 |
 
 AI는 **로컬 Ollama**(기본 `qwen3:8b`)를 사용합니다. 설정이 외부 서버로 나가지 않습니다.
@@ -97,6 +112,10 @@ node scripts/run-project.cjs examples/genre-mystery.json project-mystery.json --
 
 # 저장한 비교 결과를 지도(대안·연속·이어보기)로 보기. --summarize 새결과.json 은 Ollama로 실행마다 장면 요약
 node scripts/show-map.cjs result-branch.json --status incomplete
+
+# 시연 결과를 Ollama 없이 지도와 품질 지표로 보기
+node scripts/show-map.cjs examples/demo/after.json
+node scripts/measure-quality.cjs examples/demo/after.json --turns
 ```
 
 장르 예제도 같은 방식으로 실행할 수 있습니다. 모두 직접 작성한 설정입니다.
@@ -104,7 +123,7 @@ node scripts/show-map.cjs result-branch.json --status incomplete
 - `examples/genre-mystery.json` — 추리: 외딴 섬 등대에서 찢긴 일지 한 장을 보여 줄지, 숨길지
 - `examples/genre-romance.json` — 일상·로맨스: 지키지 못한 약속의 사정을 털어놓을지, 안부만 물을지
 
-예제는 Mock 공급자이며, 실제 생성은 입력 파일의 `provider`를 `ollama`와 설치한 모델 이름으로 바꾸면 됩니다. 결과 파일을 덮어쓰지 않으므로 새 경로를 지정하세요. 확장과 CLI는 같은 실행 코드(`extension/branch-engine.js`, `extension/story-engine.js`)를 씁니다.
+예제는 Mock 공급자이며, 실제 생성은 입력 파일의 `provider`를 `ollama`와 설치한 모델 이름으로 바꾸면 됩니다. 자유 대화로 돌리려면 `story`에 `"dialogue": "free"`를 더합니다(`examples/demo/romance-before.input.json` 참고). 결과 파일을 덮어쓰지 않으므로 새 경로를 지정하세요. 확장과 CLI는 같은 실행 코드(`extension/branch-engine.js`, `extension/story-engine.js`)를 씁니다.
 
 ## 테스트
 
@@ -142,10 +161,10 @@ docs/                    기획·명세·백로그·검증 기록
 
 - 결과는 **로컬 모델이 만든 가능한 전개 예시**이며, 제타 자체 모델의 응답을 예측하거나 재현하지 않습니다.
 - 작은 로컬 모델은 응답이 반복되는 경향이 있습니다. 동일 응답은 한 번 재요청하고, 계속 반복되면 경고와 함께 원문을 남깁니다.
-- 엄격 모드는 설정 이탈을 줄이는 대신 자유로운 전개도 제한합니다. 사건 진행은 작성자 승인 사건으로 보완합니다.
+- 제한 대화는 설정 이탈이 없지만 대사가 틀에 박혔습니다. 자유 대화는 이야기가 살아나지만 모델 검수가 설정에 없는 세부를 다 막지는 못합니다. 이런 대사는 인물의 말로만 남고 확정 사실로 쓰이지 않습니다([품질 측정](docs/verification/story-quality-2026-12-17.md)). 자유 대화는 검수 때문에 실행이 약 4배 오래 걸립니다.
 - 지원 범위는 제타 **VN 제작 화면**입니다. 등장인물은 한 번에 한 명씩, 최대 3명까지 가져옵니다. 이미지·의상·스타일·플러그인은 가져오지 않습니다.
 - 이어보기 가지에는 아직 작성자 승인 사건 규칙을 새로 걸 수 없습니다(부모에서 확정된 사건은 이어받음).
-- 기획 단계에서 구상한 복수 시나리오, 장면별 LoRA 이미지 비교는 구현하지 않았습니다([기획서](docs/design/branch-rehearsal.md)).
+- 기획 단계에서 구상한 장면별 LoRA 이미지 비교는 후속 계획이며 구현하지 않았습니다([기획서](docs/design/branch-rehearsal.md)).
 
 ## 문서
 
@@ -153,4 +172,5 @@ docs/                    기획·명세·백로그·검증 기록
 - [Epic·Task 백로그와 작업 기록](docs/epic/implementation-backlog.md)
 - [승인 사건 명세](docs/spec/approved-events.md) · [엄격 모드 검증](docs/verification/closed-world-grounding.md)
 - [실제 Chrome 전체 흐름 검증](docs/verification/chrome-flow-2026-12-17.md)
+- [시연 사례: 발견 → 설정 수정 → 재실행](docs/demo-case.md) · [이야기 품질 전후 측정](docs/verification/story-quality-2026-12-17.md)
 - [버전별 변경 기록](docs/CHANGELOG.md)
