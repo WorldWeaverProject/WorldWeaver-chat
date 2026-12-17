@@ -13,3 +13,12 @@ button:focus-visible,a:focus-visible,summary:focus-visible {outline:3px solid #a
 .branch.continuation {margin:10px 0 0 12px;min-width:0;background:#f3f7f4;border-style:dashed}
 .branch button.continue {margin-top:6px;background:none;border:1px dashed #8ba697;border-radius:8px;padding:6px}
 .continue-form {display:grid;gap:6px;margin-top:8px}
+#map-flow {overflow:auto;max-height:78vh;border:1px solid #d0d7cc;border-radius:12px;background:#fbfaf6;margin-top:8px}
+#map-flow svg {display:block}
+#map-flow .ww-node {cursor:pointer}
+#map-flow .ww-node:focus {outline:none}
+#map-flow .ww-node:focus rect,#map-flow .ww-node:hover rect {stroke:#ac7200;stroke-width:3px}
+#map-filters select,#map-filters button {width:auto;display:inline-block;margin-right:8px}
+#map-filters label {display:inline-block}
+#map[hidden],#map-flow[hidden] {display:none}
+#map-filters input[type=checkbox] {width:auto;margin:0 4px 0 0}

@@ -163,8 +163,31 @@ function renderRun(container, owner, run, choiceId, continuationId) {
     container.append(section);
   }
 }
+// E05-T03: 플로차트 지도. 상자를 누르면(Enter·Space 포함) 정확한 실행·턴 원문을 연다. 목록 보기는 그대로 유지한다.
+function runOwner(ref){
+  if(ref.continuationId){const c=(result.continuations || []).find(x=>x.id===ref.continuationId);return c ? {owner:{continuation:c},run:c.batch.runs.find(r=>r.id===ref.runId)} : null;}
+  const b=result.branches.find(x=>x.choiceId===ref.choiceId);return b ? {owner:b,run:ref.runId ? b.batch.runs.find(r=>r.id===ref.runId) : b.batch.runs[0]} : null;
+}
+function openFlowNode(item){
+  if(!item?.ref) return;
+  const found=runOwner(item.ref); if(!found?.run) return;
+  showRun(found.owner,found.run,item.ref.turnId || (item.kind==='run-end' || item.kind==='incomplete' ? found.run.turns.at(-1)?.id : undefined));
+}
+function mapView(){const view=el('map-view')?.value || 'flow';if(el('map-flow'))el('map-flow').hidden=view!=='flow';if(el('map'))el('map').hidden=view==='flow';}
+function renderFlow(filters){
+  const box=el('map-flow'); if(!box || typeof WWFlow==='undefined') return;
+  box.replaceChildren();
+  const lay=WWFlow.layout(result,filters),byId=new Map(lay.nodes.map(n=>[n.id,n]));
+  const svg=WWFlow.toDOM(document,WWFlow.tree(lay),(item,id)=>{
+    const info=byId.get(id); if(info.kind==='start') return;
+    item.addEventListener('click',()=>openFlowNode(info));
+    item.addEventListener('keydown',event=>{if(event.key==='Enter' || event.key===' '){event.preventDefault?.();openFlowNode(info);}});
+  });
+  box.append(svg);
+}
 function render() {
-  el('map').replaceChildren(); el('detail').replaceChildren();
+  el('map').replaceChildren(); el('detail').replaceChildren(); el('map-flow')?.replaceChildren(); mapView();
+  if(el('map-svg-save')) el('map-svg-save').disabled=!result;
   if(el('map-count')) el('map-count').textContent='';
   if(!result) return;
   // E05-T03: 선택 필터 목록은 결과의 선택 ID로 만든다. 없는 값이면 전체로 되돌린다.
@@ -174,6 +197,7 @@ function render() {
     picker.value=result.input.choices.some(c=>c.id===keep) ? keep : 'all';}
   const f=mapFilters(),graph=WWMap.filter(WWMap.build(result),f);
   if(el('map-count')) el('map-count').textContent=`${globalThis.WWActiveScenarioLabel?.() || ''}표시 중: 실행 ${graph.nodes.filter(n=>n.kind==='run').length}개 · 턴 ${graph.nodes.filter(n=>n.kind==='turn').length}개 · 대안 간선 ${graph.edges.filter(e=>e.kind==='alternative').length} · 이어보기 ${graph.edges.filter(e=>e.kind==='continuation').length}`;
+  renderFlow(f);
   for(const choice of result.input.choices) {
     if(f.choiceId!=='all' && f.choiceId!==choice.id) continue;
     const section=node('section'); section.className='branch';
@@ -219,6 +243,12 @@ el('dialogue-mode')?.addEventListener('change',()=>{
   globalThis.WWProjectDialogueChanged?.(); estimate();
 });
 for(const id of ['map-choice','map-status','map-continuations']) el(id)?.addEventListener('change',render);
+el('map-view')?.addEventListener('change',mapView);
+el('map-svg-save')?.addEventListener('click',()=>{
+  if(!result) return;
+  const url=URL.createObjectURL(new Blob([WWFlow.toSVG(result,mapFilters())],{type:'image/svg+xml'})),a=document.createElement('a');
+  a.href=url;a.download='worldweaver-map.svg';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
+});
 el('add-event').addEventListener('click',()=>{try{addEventRule();}catch(error){el('status').textContent=error.message;}});
 el('start').addEventListener('click',async()=>{
   if(controller) return;
